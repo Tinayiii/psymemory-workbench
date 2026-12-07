@@ -32,8 +32,8 @@
 
 以下截图直接来自最终安装程序，1440×913，每张小于 2 MiB。人物生平来自 NVIDIA、俄勒冈州立大学和斯坦福大学的公开介绍；人物为材料主体，不是导入者本人。
 
-![事件聚焦与人物连线](images/graph-event.png)
+![事件聚焦与人物连线](images/graph-event.jpg)
 
-![原始材料与日期归档](images/archive.png)
+![原始材料与日期归档](images/archive.jpg)
 
-![人物确认与资料面板](images/people.png)
+![人物确认与资料面板](images/people.jpg)
