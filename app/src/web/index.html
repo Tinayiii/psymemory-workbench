@@ -1,0 +1,711 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Psy Memory · 本地成长记录</title>
+  <link rel="stylesheet" href="/assets/sticker-components.css">
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <img src="/assets/mark.svg" alt="" width="34" height="34">
+        <div><strong>Psy Memory</strong><span>个人成长记忆</span></div>
+      </div>
+      <div class="local-state"><span class="status-dot"></span>本地模式<span class="divider"></span><span id="model-state-label">模型未连接</span></div>
+    </header>
+
+    <aside class="sidebar" aria-label="主导航">
+      <button id="sidebar-toggle" class="sidebar-toggle" type="button" aria-expanded="true" aria-label="收起侧边栏">
+        <span class="sidebar-toggle-glyph material-symbol" aria-hidden="true">&#xf717;</span>
+      </button>
+      <p class="nav-section-label">我的手账</p>
+      <button class="nav-item active" data-view="today" title="今日记录"><svg class="ui-space-icon" aria-hidden="true"><use href="/assets/icons/space-ui-icons.svg#space-icon-crescent"></use></svg><span>今日记录</span></button>
+      <button class="nav-item" data-view="archive" title="原始档案"><svg class="ui-space-icon" aria-hidden="true"><use href="/assets/icons/space-ui-icons.svg#space-icon-pale-planet"></use></svg><span>原始档案</span></button>
+      <button class="nav-item" data-view="timeline" title="时间线"><svg class="ui-space-icon" aria-hidden="true"><use href="/assets/icons/space-ui-icons.svg#space-icon-meteor"></use></svg><span>时间线</span></button>
+      <p class="nav-section-label">理解与回应</p>
+      <button class="nav-item" data-view="insights" title="需要你判断"><svg class="ui-space-icon" aria-hidden="true"><use href="/assets/icons/space-ui-icons.svg#space-icon-sparkle"></use></svg><span>需要你判断</span><span id="pending-count" class="count">…</span></button>
+      <button class="nav-item" data-view="reviewed" title="人工复核预览" hidden><svg class="ui-space-icon" aria-hidden="true"><use href="/assets/icons/space-ui-icons.svg#space-icon-sparkle"></use></svg><span>人工复核预览</span><span class="nav-lab-mark">LAB</span></button>
+      <button class="nav-item" data-view="graph" title="成长图谱"><svg class="ui-space-icon" aria-hidden="true"><use href="/assets/icons/space-ui-icons.svg#space-icon-solar-cluster"></use></svg><span>成长图谱</span></button>
+      <button class="nav-item" data-view="profile" title="关于我的理解"><svg class="ui-space-icon" aria-hidden="true"><use href="/assets/icons/space-ui-icons.svg#space-icon-ringed-rose"></use></svg><span>关于我的理解</span></button>
+      <button class="nav-item" data-view="simulation" title="回应模拟"><svg class="ui-space-icon" aria-hidden="true"><use href="/assets/icons/space-ui-icons.svg#space-icon-blue-planet"></use></svg><span>回应模拟</span><span class="nav-lab-mark">LAB</span></button>
+      <button class="nav-item" data-view="privacy" title="隐私边界"><svg class="ui-space-icon" aria-hidden="true"><use href="/assets/icons/space-ui-icons.svg#space-icon-star-compass"></use></svg><span>隐私边界</span></button>
+      <p class="nav-section-label">其他</p>
+      <button class="nav-item" data-view="settings" title="其他设置"><svg class="ui-space-icon" aria-hidden="true"><use href="/assets/icons/space-ui-icons.svg#space-icon-pale-planet"></use></svg><span>其他设置</span></button>
+      <div class="sidebar-footer">
+        <span>SQLite</span><strong id="db-state">已连接</strong>
+      </div>
+    </aside>
+
+    <main class="workspace">
+      <div id="dashboard-query-status" class="understanding-query-status dashboard-query-status" role="status" aria-live="polite" hidden></div>
+      <section class="view active" id="view-today">
+        <div class="view-heading">
+          <div><p class="eyebrow">2026 · 今日手账</p><h1>今天发生了什么？</h1><p class="view-intro">先记下经历和感受。系统会在本地整理，只把会影响长期理解的内容交给你判断。</p></div>
+          <span id="model-chip" class="model-chip ui-badge" data-variant="secondary">AI 整理待接入</span>
+        </div>
+        <form id="event-form" class="capture-panel paper-feature">
+          <span class="ui-sticker ui-sticker--diary ui-sticker--sm ui-sticker-corner" aria-hidden="true"></span>
+          <label for="event-title">标题</label>
+          <input id="event-title" maxlength="120" placeholder="给这段经历一个名字">
+          <label for="event-content">记录</label>
+          <textarea id="event-content" maxlength="12000" required aria-describedby="event-content-error" placeholder="写下事件、感受或咨询后的想法……"></textarea>
+          <p id="event-content-error" class="field-error" role="alert" hidden></p>
+          <div class="capture-actions">
+            <label class="select-label">敏感度
+              <select id="event-sensitivity">
+                <option value="normal">普通</option>
+                <option value="sensitive">敏感</option>
+                <option value="trauma">创伤相关</option>
+              </select>
+            </label>
+            <button class="primary-button" type="submit">保存到本地</button>
+          </div>
+        </form>
+        <section class="import-panel" aria-labelledby="import-title">
+          <div class="section-heading compact">
+            <div>
+              <p class="eyebrow">文件导入</p>
+              <h2 id="import-title">上传原始材料</h2>
+            </div>
+            <span class="format-note">支持 `md` / `txt` / `json`</span>
+          </div>
+          <p class="import-intro">适合导入日记、随手记录、整理过的结构化 JSON。文件会先在浏览器内读取，再写入本地 SQLite。</p>
+          <form id="import-form" class="import-form">
+            <label class="file-picker" for="import-file">
+              <input id="import-file" type="file" accept=".md,.txt,.json,text/markdown,text/plain,application/json">
+              <span id="import-file-name">选择文件</span>
+            </label>
+            <label class="select-label" for="import-sensitivity">
+              敏感度
+              <select id="import-sensitivity">
+                <option value="normal">普通</option>
+                <option value="sensitive">敏感</option>
+                <option value="trauma">创伤相关</option>
+              </select>
+            </label>
+            <button id="import-submit" class="secondary-button" type="submit">导入到本地</button>
+          </form>
+          <div id="import-result" class="import-result" hidden></div>
+          <div id="import-preview" class="import-preview" hidden>
+            <div class="section-heading compact">
+              <h2>导入预览</h2>
+              <span id="import-preview-count" class="format-note"></span>
+            </div>
+            <div id="import-preview-list" class="import-preview-list"></div>
+          </div>
+        </section>
+        <section id="happy-memory-note" class="happy-memory-note" hidden></section>
+        <div class="section-heading"><h2>最近记录</h2><button class="text-button" data-view="timeline">查看全部</button></div>
+        <div id="recent-events" class="event-list"></div>
+      </section>
+
+      <section class="view" id="view-insights">
+        <div class="view-heading"><div><p class="eyebrow">只判断会改变长期理解的内容</p><h1>需要你判断</h1></div></div>
+        <div class="insight-path-toolbar">
+          <div class="segmented-control" id="insight-stage-tabs" role="tablist" aria-label="判断内容类型">
+            <button class="active" type="button" data-insight-stage="event" role="tab">本次事件 <span>…</span></button>
+            <button type="button" data-insight-stage="resource" role="tab">资源候选 <span>…</span></button>
+            <button type="button" data-insight-stage="pattern" role="tab">反复规律 <span>…</span></button>
+          </div>
+          <p id="insight-stage-note">只确认原文没有直接说出、但可能帮助理解这次经历的部分。</p>
+        </div>
+        <details class="reviewed-inline-panel" id="reviewed-inline-insights" hidden open><summary>人工复核的候选洞察 <span class="reviewed-inline-count"></span></summary><p>来自本地 Excel 的人工结论，仅供核对；不会提交审核动作。</p><div class="reviewed-inline-list"></div></details>
+        <div id="insight-list" class="insight-list"></div>
+        <div id="insight-empty" class="empty-state" hidden><strong>暂时没有需要判断的内容</strong><span>普通事实会自动整理；长期解释才会来到这里。</span><div class="empty-state-actions"><button class="secondary-button" type="button" data-view="today" data-scroll-target="event-form">去记录事件</button><button class="secondary-button" type="button" data-view="profile" data-scroll-target="understanding-update-panel">查看理解更新</button></div></div>
+      </section>
+
+      <section class="view reviewed-preview-view" id="view-reviewed" aria-labelledby="reviewed-preview-title">
+        <div class="view-heading"><div><p class="eyebrow">人工复核 · 本地实验</p><h1 id="reviewed-preview-title">复核后的事件提取</h1><p class="view-intro">这里展示 Excel 中你保留或修订的内容。卡片只供核对，尚未写回记忆库。</p></div></div>
+        <div class="reviewed-preview-toolbar">
+          <label for="reviewed-preview-filter">查看内容</label>
+          <select id="reviewed-preview-filter"><option value="all">全部</option><option value="原文理解">原文理解</option><option value="候选洞察">候选洞察</option><option value="资源候选">资源候选</option><option value="人生回答">人生回答</option></select>
+          <span id="reviewed-preview-count" role="status" aria-live="polite"></span>
+        </div>
+        <div id="reviewed-preview-list" class="reviewed-preview-list"></div>
+        <details class="reviewed-preview-excluded"><summary>查看未展示的删除与待定项</summary><div id="reviewed-preview-excluded-list"></div></details>
+      </section>
+
+      <section class="understanding-type-panel answer-view" id="view-answers" data-understanding-panel="answers" role="tabpanel" aria-labelledby="understanding-type-answers" hidden>
+        <div class="view-heading">
+          <div><p class="eyebrow">原文支持的阶段性理解</p><h1>回答记忆</h1><p class="view-intro">这里保存你在具体经历中表达过的“怎么看、怎么做、怎样更舒适”，每条都能回到原文和事件。</p></div>
+        </div>
+        <div class="answer-toolbar">
+          <p>你也可以手动写下一个暂时没有事件证据的回答，之后再补充关联事件。</p>
+          <div class="answer-toolbar-actions">
+            <div id="answer-aggregate-policy-status" class="outbound-status answer-outbound-status" aria-live="polite"></div>
+            <button id="answer-create-button" class="primary-button" type="button">手动添加回答</button>
+          </div>
+        </div>
+        <form id="answer-create-form" class="answer-editor answer-create-form" hidden>
+          <div class="answer-editor-heading"><strong>添加一条回答记忆</strong><span>来源会记录为“用户明确写下”。</span></div>
+          <label>回答内容<textarea id="answer-create-content" maxlength="2000" required placeholder="例如：我可以先照顾自己的节奏。"></textarea></label>
+          <label>证据说明（可选）<textarea id="answer-create-evidence" maxlength="2000" placeholder="如果暂时没有事件，可以写下这条回答的由来。留空时会使用回答内容。"></textarea></label>
+          <div class="answer-editor-fields">
+            <label>回答范围<select id="answer-create-scope"><option value="single_event">单次事件</option><option value="repeated_pattern">反复规律</option><option value="relationship">关系</option><option value="career">职业</option><option value="self_worth">自我价值</option><option value="body_regulation">身体调节</option></select></label>
+            <label>回答类型<select id="answer-create-type"><option value="reframe">重新理解</option><option value="action_plan">行动计划</option><option value="acceptance" selected>接纳</option><option value="boundary">边界</option><option value="value_anchor">价值锚点</option><option value="soothing">安抚</option></select></label>
+          </div>
+          <label>关联事件（可多选）<select id="answer-create-evidence-events" multiple size="4" aria-describedby="answer-create-evidence-help"></select><small id="answer-create-evidence-help">可以先不选，稍后在编辑时补充。</small></label>
+          <div class="answer-editor-actions"><button class="primary-button" type="submit">保存回答</button><button id="answer-create-cancel" class="secondary-button" type="button">取消</button></div>
+        </form>
+        <div id="answer-list" class="answer-list"></div>
+        <details class="reviewed-inline-panel" id="reviewed-inline-answers" hidden open><summary>人工复核的人生回答 <span class="reviewed-inline-count"></span></summary><p>来自本地 Excel 的人工结论；尚未写入记忆库。</p><div class="reviewed-inline-list"></div></details>
+        <div id="answer-empty" class="empty-state" hidden><strong>还没有回答记忆</strong><span>事件提取时，原文直接支持的回答会自动出现在这里。</span></div>
+      </section>
+
+      <section class="understanding-type-panel resource-view" id="view-resources" data-understanding-panel="resources" role="tabpanel" aria-labelledby="understanding-type-resources" hidden>
+        <div class="view-heading">
+          <div><p class="eyebrow">由你确认过的支持资源</p><h1>资源记忆</h1><p class="view-intro">这里记录你明确选择过的活动、地点、话语或做法，以及它们出现在哪些事件中。出现或使用过不等于一定有效，效果需要单独记录。</p></div>
+        </div>
+        <div class="resource-page-note"><strong>资源、使用与本次效果分别保存</strong><span>资源候选可在一次确认中同时记录三类信息；以后仍可按具体事件和情境补充或改判效果。</span></div>
+        <details class="reviewed-inline-panel" id="reviewed-inline-resources" hidden open><summary>人工复核的资源候选 <span class="reviewed-inline-count"></span></summary><p>来自本地 Excel 的人工结论；使用与效果证据可在卡片中展开。</p><div class="reviewed-inline-list"></div></details>
+        <div id="resource-list" class="resource-list"></div>
+        <div id="resource-empty" class="empty-state" hidden><strong>还没有确认过的资源</strong><span>在“需要你判断”的资源候选中选择关联已有资源或新建资源对象。</span></div>
+      </section>
+
+      <section class="view simulation-view" id="view-simulation">
+        <div class="view-heading simulation-heading">
+          <div>
+            <p class="eyebrow">本地研究工作台</p>
+            <h1>回应模拟</h1>
+            <p class="simulation-lead">逐轮观察记忆召回、状态估计、候选策略和模型回应。这里的数值是可检查的研究假设，不是心理测量。</p>
+          </div>
+          <div class="simulation-run-state">
+            <span id="simulation-model-state" class="simulation-status-dot"></span>
+            <div><small>运行状态</small><strong id="simulation-status-label">等待输入</strong></div>
+          </div>
+        </div>
+
+        <div class="simulation-flow" aria-label="本轮处理阶段" hidden>
+          <span data-stage="input">输入</span><i></i><span data-stage="retrieval">召回</span><i></i><span data-stage="estimate">估计</span><i></i><span data-stage="simulate">仿真</span><i></i><span data-stage="select">选策</span><i></i><span data-stage="model">模型</span>
+        </div>
+
+        <div class="simulation-grid">
+          <section class="simulation-chat-pane" aria-labelledby="simulation-chat-title">
+            <div class="simulation-panel-heading">
+              <div><p class="eyebrow">实时输入</p><h2 id="simulation-chat-title">对话观察窗</h2></div>
+              <span id="simulation-turn-count" class="simulation-counter">0 轮</span>
+            </div>
+            <div id="simulation-chat-thread" class="simulation-chat-thread">
+              <div class="simulation-empty-chat"><strong>从一段当下的困扰开始</strong><span>例如：刚入职第一次汇报被指出很多问题，我很挫败，也很想证明自己。</span></div>
+            </div>
+            <form id="simulation-chat-form" class="simulation-chat-form">
+              <label for="simulation-event-search">关联当前事件</label>
+              <span class="search-field"><span class="material-icon search-leading-icon" aria-hidden="true">&#xe8b6;</span><input id="simulation-event-search" type="search" autocomplete="off" placeholder="搜索标题、日期、人物或来源"></span>
+              <select id="simulation-current-event" aria-label="关联当前事件"><option value="">只使用本轮输入</option></select>
+              <p id="simulation-event-selection-summary" class="selection-summary">只使用本轮输入</p>
+              <button id="simulation-event-clear" class="text-button" type="button" hidden>清除关联事件</button>
+              <label for="simulation-message">本轮输入</label>
+              <textarea id="simulation-message" maxlength="12000" required aria-describedby="simulation-message-error" placeholder="写下此刻发生的事、情绪和你想一起理解的部分……"></textarea>
+              <p id="simulation-message-error" class="field-error" role="alert" hidden></p>
+              <div class="simulation-chat-actions">
+                <label class="checkbox-label"><input id="simulation-trauma-consent" type="checkbox">本轮允许展开创伤相关记忆</label>
+                <div id="simulation-outbound-status" class="outbound-status simulation-outbound-status" aria-live="polite"></div>
+                <div>
+                  <button id="simulation-preview-button" class="secondary-button" type="button">仅仿真</button>
+                  <button id="simulation-send-button" class="primary-button" type="submit">仿真并对话</button>
+                </div>
+              </div>
+            </form>
+          </section>
+
+          <section class="simulation-state-pane" aria-labelledby="simulation-state-title" hidden>
+            <div class="simulation-panel-heading">
+              <div><p class="eyebrow">本轮变化</p><h2 id="simulation-state-title">状态变化</h2></div>
+              <span id="simulation-phase" class="phase-chip ui-badge" data-variant="secondary">尚未估计</span>
+            </div>
+            <div id="simulation-state-metrics" class="simulation-state-metrics"></div>
+            <div class="simulation-chart-wrap">
+              <div class="chart-axis-label"><span>100</span><strong>C / S / R / A</strong><span>0</span></div>
+              <svg id="simulation-chart" class="simulation-chart" viewBox="0 0 560 210" role="img" aria-label="对话状态随轮次变化曲线"></svg>
+              <div class="simulation-chart-legend"><span class="cognition">认知 C</span><span class="stability">稳定 S</span><span class="relation">关系 R</span><span class="affect">情绪 A</span></div>
+            </div>
+            <div class="simulation-subsection">
+              <div class="simulation-panel-heading compact"><h2>状态证据</h2><span id="simulation-confidence">置信度 —</span></div>
+              <div id="simulation-evidence" class="simulation-evidence"><p class="simulation-placeholder">运行后会列出每个维度的来源与影响。</p></div>
+            </div>
+          </section>
+
+          <details class="simulation-rule-disclosure"><summary>调整仿真策略</summary>
+          <aside class="simulation-rule-pane" aria-labelledby="simulation-rule-title">
+            <div class="simulation-panel-heading">
+              <div><p class="eyebrow">可选设置</p><h2 id="simulation-rule-title">策略调试器</h2></div>
+              <button id="simulation-reset-rules" class="text-button" type="button">恢复默认</button>
+            </div>
+            <div class="simulation-rule-controls">
+              <label>共情增益 <output id="rule-empathy-value">1.00×</output><input id="rule-empathy" type="range" min="0.5" max="1.5" value="1" step="0.05"></label>
+              <label>解释增益 <output id="rule-interpretation-value">1.00×</output><input id="rule-interpretation" type="range" min="0.2" max="1.5" value="1" step="0.05"></label>
+              <label>挑战增益 <output id="rule-challenge-value">1.00×</output><input id="rule-challenge" type="range" min="0" max="1.5" value="1" step="0.05"></label>
+              <label>落地增益 <output id="rule-grounding-value">1.00×</output><input id="rule-grounding" type="range" min="0.5" max="1.5" value="1" step="0.05"></label>
+              <label>关系安全阈值 <output id="rule-safety-value">40</output><input id="rule-safety" type="range" min="20" max="70" value="40" step="1"></label>
+            </div>
+            <div class="simulation-subsection candidate-section">
+              <div class="simulation-panel-heading compact"><h2>候选策略</h2><span>预测整合分</span></div>
+              <div id="simulation-candidates" class="simulation-candidates"><p class="simulation-placeholder">七种策略会在这里同时运行。</p></div>
+            </div>
+          </aside>
+          </details>
+        </div>
+
+        <details class="simulation-diagnostics">
+          <summary>查看本轮依据与技术记录</summary>
+        <section class="simulation-trace-pane" aria-labelledby="simulation-trace-title">
+          <div class="simulation-panel-heading">
+            <div><p class="eyebrow">处理依据</p><h2 id="simulation-trace-title">本轮可观测记录</h2></div>
+            <div class="segmented-control" id="simulation-trace-tabs">
+              <button class="active" type="button" data-simulation-tab="memory">召回记忆</button>
+              <button type="button" data-simulation-tab="rules">规则轨迹</button>
+              <button type="button" data-simulation-tab="payload">模型载荷</button>
+              <button type="button" data-simulation-tab="safety">安全日志</button>
+            </div>
+          </div>
+          <div id="simulation-trace-content" class="simulation-trace-content"><p class="simulation-placeholder">运行一次仿真后，这里会显示完整的数据链。</p></div>
+        </section>
+        </details>
+      </section>
+
+      <section class="view" id="view-archive">
+        <div class="view-heading"><div><p class="eyebrow">原文可追溯</p><h1>原始档案</h1></div></div>
+        <details class="archive-intro"><summary>原始档案如何变成事件</summary><p>导入的原文先保存在这里；提取后，事件会进入时间线和成长图谱。需要判断的理解会单独列出。</p></details>
+        <div class="archive-toolbar">
+          <div class="archive-filter-groups">
+            <div class="archive-filter-group">
+              <span>校对</span>
+              <div class="segmented-control" id="archive-review-tabs" role="tablist" aria-label="原始档案校对状态">
+                <button class="active" type="button" data-archive-review-filter="all">全部</button>
+                <button type="button" data-archive-review-filter="unmodified">未修改</button>
+                <button type="button" data-archive-review-filter="modified">已修改</button>
+              </div>
+            </div>
+            <div class="archive-filter-group">
+              <span>提取</span>
+              <div class="segmented-control" id="archive-extraction-tabs" role="tablist" aria-label="原始档案提取状态">
+                <button class="active" type="button" data-archive-extraction-filter="all">全部</button>
+                <button type="button" data-archive-extraction-filter="unextracted">未提取</button>
+                <button type="button" data-archive-extraction-filter="extracted">已提取</button>
+                <button type="button" data-archive-extraction-filter="pending_reextract">待重新提取</button>
+              </div>
+            </div>
+          </div>
+          <label class="archive-search" for="archive-search">
+            <span>搜索</span>
+            <span class="search-field"><span class="material-icon search-leading-icon" aria-hidden="true">&#xe8b6;</span><input id="archive-search" type="search" placeholder="搜索标题、原文、人物、场景或来源"></span>
+          </label>
+          <div class="archive-extract-actions">
+            <button id="archive-select-all" class="secondary-button" type="button" hidden>全选当前未提取档案</button>
+            <button id="archive-extract-toggle" class="primary-button" type="button">提取</button>
+            <button id="archive-extract-confirm" class="primary-button" type="button" hidden disabled>确认提取</button>
+          </div>
+        </div>
+        <div id="extraction-outbound-status" class="outbound-status extraction-outbound-status" aria-live="polite"></div>
+        <div id="archive-selection-summary" class="archive-selection-summary" hidden>
+          <span id="archive-selection-count">已选 0/0</span>
+        </div>
+        <div id="source-archive-list" class="archive-list"></div>
+        <div id="source-archive-empty" class="empty-state" hidden><strong>暂无原始档案</strong><span>导入 md / txt / json 后会在这里看到原文条目。</span><div class="empty-state-actions"><button class="secondary-button" type="button" data-view="today" data-scroll-target="import-form">去上传原始材料</button></div></div>
+        <div id="source-archive-no-match" class="empty-state" hidden><strong>没有匹配的原始档案</strong><span id="source-archive-no-match-copy">当前筛选没有结果。</span><button id="source-archive-clear-search" class="text-button" type="button">清除筛选</button></div>
+        <div id="source-archive-page-status" class="paged-list-status" aria-live="polite"></div>
+        <button id="source-archive-load-more" class="secondary-button paged-list-more" type="button" hidden>继续加载</button>
+        <div id="source-archive-sentinel" class="paged-list-sentinel" aria-hidden="true"></div>
+        <div id="extraction-draft-status" class="inline-status" hidden></div>
+        <div id="extraction-stream" class="extraction-stream" hidden></div>
+        <div id="extraction-result" class="extraction-result" hidden></div>
+      </section>
+
+      <section class="view" id="view-timeline">
+        <div class="view-heading timeline-heading">
+          <div><p class="eyebrow">事件与修订</p><h1>时间线</h1><p class="timeline-intro">把记录按发生的月份铺开，顺着轨迹回看当时发生了什么。</p></div>
+          <div class="timeline-controls">
+            <label class="timeline-search" for="timeline-search">
+              <span>搜索</span>
+              <span class="timeline-search-field"><span class="material-icon search-leading-icon" aria-hidden="true">&#xe8b6;</span><input id="timeline-search" type="search" placeholder="搜索事件、人物、来源"><button id="timeline-search-clear" type="button" hidden aria-label="清除搜索"><span class="material-icon" aria-hidden="true">&#xe5cd;</span></button></span>
+            </label>
+            <form id="timeline-jump" class="timeline-jump" aria-label="跳转到指定年月">
+              <input id="timeline-jump-month" type="month" aria-label="选择年月">
+              <button class="secondary-button" type="submit" aria-label="跳转到所选年月">跳转</button>
+            </form>
+          </div>
+        </div>
+        <details class="reviewed-inline-panel" id="reviewed-inline-events" hidden open><summary>人工复核的事件提取样本 <span class="reviewed-inline-count"></span></summary><p>按真实事件分组展示人工保留或修订的洞察、资源与回答；尚未写入记忆库。</p><div class="reviewed-inline-list"></div></details>
+        <div id="timeline-result-summary" class="timeline-result-summary" aria-live="polite"></div>
+        <div id="timeline-events" class="timeline"></div>
+        <div id="timeline-page-status" class="paged-list-status" aria-live="polite"></div>
+        <button id="timeline-load-more" class="secondary-button paged-list-more" type="button" hidden>继续加载</button>
+        <div id="timeline-sentinel" class="paged-list-sentinel" aria-hidden="true"></div>
+      </section>
+
+      <section class="view graph-view" id="view-graph">
+        <div class="view-heading graph-heading">
+          <div><p class="eyebrow">事件之间的联系</p><h1>成长图谱</h1></div>
+          <div class="graph-legend" aria-label="节点图例">
+            <span><i class="legend-dot event"></i>事件</span>
+            <span><i class="legend-dot insight"></i>候选洞察</span>
+            <span><i class="legend-dot person"></i>人物</span>
+            <span><i class="legend-dot graph-l2"></i>L2 长期记忆</span>
+            <span><i class="legend-dot graph-l3"></i>L3 用户画像</span>
+            <span><i class="legend-dot graph-archive"></i>原始档案</span>
+            <span><i class="legend-line"></i>待确认关系</span>
+          </div>
+        </div>
+        <div class="graph-toolbar" id="graph-mode-toolbar" role="toolbar" aria-label="图谱筛选">
+          <div class="segmented-control" id="graph-filter">
+            <button class="active" type="button" data-graph-filter="all">事件网络</button>
+            <button type="button" data-graph-filter="people">人物关系</button>
+          </div>
+          <button id="graph-pattern-toggle" class="graph-panel-toggle" type="button" aria-controls="graph-pattern-panel" aria-expanded="true" data-graph-event-control>
+            <span class="graph-panel-toggle-icon material-symbol" aria-hidden="true">&#xf717;</span>
+          </button>
+          <div class="graph-source-filter graph-filter-control ui-filter" data-graph-filter-control="source" data-graph-event-control>
+            <button id="graph-source-filter-trigger" class="ui-filter__trigger" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="graph-source-filter-popover">
+              <span class="graph-filter-label">来源</span>
+              <span class="ui-filter__summary">全部来源</span>
+              <span class="ui-filter__chevron material-icon" aria-hidden="true"></span>
+            </button>
+            <div id="graph-source-filter-popover" class="ui-filter__popover" role="dialog" aria-label="来源筛选" hidden>
+              <span class="ui-filter__search-wrap"><span class="material-icon" aria-hidden="true">&#xe8b6;</span><input id="graph-source-search" class="ui-filter__search" type="search" placeholder="搜索来源、日期或标题" autocomplete="off" aria-label="搜索来源"></span>
+              <div id="graph-source-filter-options" class="ui-filter__options" role="group" aria-label="来源选项"></div>
+              <button class="text-button ui-filter__clear" type="button" data-graph-filter-clear="source"><span class="material-icon" aria-hidden="true">&#xeb32;</span>清除筛选</button>
+            </div>
+          </div>
+          <div class="graph-layer-filter graph-filter-control ui-filter" data-graph-filter-control="layer" data-graph-event-control>
+            <button id="graph-layer-filter-trigger" class="ui-filter__trigger" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="graph-layer-filter-popover">
+              <span class="graph-filter-label">层级</span>
+              <span class="ui-filter__summary">全部层级</span>
+              <span class="ui-filter__chevron material-icon" aria-hidden="true"></span>
+            </button>
+            <div id="graph-layer-filter-popover" class="ui-filter__popover" role="dialog" aria-label="层级筛选" hidden>
+              <span class="ui-filter__search-wrap"><span class="material-icon" aria-hidden="true">&#xe8b6;</span><input id="graph-layer-filter-search" class="ui-filter__search" type="search" placeholder="搜索层级" autocomplete="off" aria-label="搜索层级"></span>
+              <div id="graph-layer-filter-options" class="ui-filter__options" role="group" aria-label="层级选项"></div>
+              <button class="text-button ui-filter__clear" type="button" data-graph-filter-clear="layer"><span class="material-icon" aria-hidden="true">&#xeb32;</span>清除筛选</button>
+            </div>
+          </div>
+          <div class="graph-review-filter graph-filter-control ui-filter" data-graph-filter-control="review" data-graph-event-control>
+            <button id="graph-review-filter-trigger" class="ui-filter__trigger" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="graph-review-filter-popover">
+              <span class="graph-filter-label">审核</span>
+              <span class="ui-filter__summary">全部状态</span>
+              <span class="ui-filter__chevron material-icon" aria-hidden="true"></span>
+            </button>
+            <div id="graph-review-filter-popover" class="ui-filter__popover" role="dialog" aria-label="审核筛选" hidden>
+              <span class="ui-filter__search-wrap"><span class="material-icon" aria-hidden="true">&#xe8b6;</span><input id="graph-review-filter-search" class="ui-filter__search" type="search" placeholder="搜索审核状态" autocomplete="off" aria-label="搜索审核状态"></span>
+              <div id="graph-review-filter-options" class="ui-filter__options" role="group" aria-label="审核选项"></div>
+              <button class="text-button ui-filter__clear" type="button" data-graph-filter-clear="review"><span class="material-icon" aria-hidden="true">&#xeb32;</span>清除筛选</button>
+            </div>
+          </div>
+          <button id="generate-person-draft" class="secondary-button" type="button" hidden>整理人际关系</button>
+          <div id="graph-understanding-update" class="graph-understanding-update" data-graph-event-control hidden>
+            <span id="graph-understanding-update-status">有受影响的理解待更新</span>
+            <button id="graph-understanding-update-link" class="secondary-button" type="button">前往更新</button>
+          </div>
+          <span id="graph-summary" class="graph-summary">正在读取本地图谱…</span>
+        </div>
+        <div id="graph-outbound-status" class="outbound-status graph-outbound-status" aria-live="polite"></div>
+        <div class="graph-workbench">
+          <aside id="graph-pattern-panel" class="graph-pattern-panel" aria-label="模式类"></aside>
+          <div id="graph-canvas" class="graph-canvas" aria-label="记忆节点关系图"></div>
+          <aside id="node-detail" class="node-detail" aria-live="polite">
+            <p class="eyebrow">节点详情</p>
+            <h2>选择一个节点</h2>
+            <p>点击图中的事件或洞察，查看它在本地保存的内容与状态。</p>
+          </aside>
+        </div>
+        <div id="people-workbench" class="people-workbench-container" aria-label="人物关系工作台" hidden></div>
+      </section>
+
+      <section class="view" id="view-profile">
+        <div class="view-heading profile-heading">
+          <div><p class="eyebrow">可修订的长期理解</p><h1>关于我的理解</h1><p class="view-intro">这些是由你确认过、也可以随时修改的理解，不是对你的定论。</p></div>
+          <div class="understanding-update-actions">
+            <p id="understanding-update-summary" role="status" aria-live="polite">正在读取更新状态</p>
+            <div class="understanding-update-action-buttons">
+              <button id="understanding-update-button" class="primary-button" type="button" disabled>更新受影响的理解</button>
+              <button id="understanding-update-cancel" class="secondary-button" type="button" hidden>停止更新</button>
+            </div>
+            <p id="understanding-update-action-helper" class="understanding-update-action-helper" hidden>停止后，已完成内容会保留</p>
+          </div>
+        </div>
+        <section id="understanding-update-panel" class="understanding-update-panel" data-update-state="loading" aria-labelledby="understanding-update-title">
+          <div class="understanding-update-heading">
+            <div><p class="eyebrow">本次范围</p><h2 id="understanding-update-title">受影响的理解</h2></div>
+            <button id="understanding-update-review-link" class="text-button" type="button" hidden>去判断</button>
+          </div>
+          <ol id="understanding-update-steps" class="understanding-update-steps" aria-label="理解更新步骤"></ol>
+          <details id="understanding-update-unaffected" class="understanding-update-unaffected" hidden><summary>查看未受影响的步骤</summary><ol id="understanding-update-unaffected-steps" class="understanding-update-steps" aria-label="未受影响的步骤"></ol></details>
+          <p id="understanding-update-error" class="understanding-update-error" role="alert" hidden></p>
+        </section>
+        <nav id="understanding-type-tabs" class="segmented-control understanding-type-tabs" aria-label="理解类型" role="tablist">
+          <button id="understanding-type-profile" type="button" data-understanding-type="profile" role="tab" aria-controls="understanding-panel-profile">理解画像</button>
+          <button id="understanding-type-answers" type="button" data-view="answers" data-understanding-type="answers" role="tab" aria-controls="view-answers">回答</button>
+          <button id="understanding-type-resources" type="button" data-view="resources" data-understanding-type="resources" role="tab" aria-controls="view-resources">资源</button>
+        </nav>
+        <div id="understanding-type-panels" class="understanding-type-panels">
+          <section class="understanding-type-panel" id="understanding-panel-profile" data-understanding-panel="profile" role="tabpanel" aria-labelledby="understanding-type-profile">
+            <div id="profile-readiness" class="profile-readiness"></div>
+            <div id="profile-outbound-policy-status" class="outbound-status profile-outbound-status" aria-live="polite"></div>
+            <div class="profile-workbench">
+              <nav id="profile-sections" class="profile-section-nav" aria-label="理解分区"></nav>
+              <div class="profile-main">
+                <div id="profile-section-heading" class="section-heading compact"></div>
+                <div id="profile-claim-list" class="profile-claim-list"></div>
+                <div id="profile-empty" class="empty-state" hidden><strong>这个分区还没有形成长期理解</strong><span>事件积累后，可以整理最近反复出现的规律。</span><div class="empty-state-actions"><button class="secondary-button" type="button" data-scroll-target="understanding-update-panel">查看整理入口</button><button class="secondary-button" type="button" data-view="today" data-scroll-target="event-form">去记录事件</button></div></div>
+              </div>
+            </div>
+            <form id="metacognition-form" class="metacognition-form">
+              <div>
+                <p class="eyebrow">由你直接决定</p>
+                <h2>告诉系统怎样更适合你</h2>
+              </div>
+              <label>偏好类型
+                <select id="metacognition-field">
+                  <option value="preferred_intervention_sequence">回应顺序</option>
+                  <option value="slow_down_signals">需要放慢的信号</option>
+                  <option value="helpful_question_styles">适合的提问方式</option>
+                  <option value="unsuitable_interventions">不适合的回应</option>
+                </select>
+              </label>
+              <label>你的偏好
+                <input id="metacognition-claim" maxlength="1200" required placeholder="例如：先接住感受，再一起整理可能的规律">
+              </label>
+              <button class="secondary-button" type="submit">保存这条偏好</button>
+            </form>
+          </section>
+        </div>
+      </section>
+
+      <section class="view" id="view-privacy">
+        <div class="view-heading"><div><p class="eyebrow">外发控制</p><h1>隐私边界</h1></div><span id="privacy-mode-badge" class="offline-badge ui-badge" data-variant="secondary">本地仿真</span></div>
+        <div class="privacy-grid">
+          <details class="privacy-diagnostics"><summary id="privacy-diagnostics-summary">原始记录外发禁止 · 创伤内容阻断 · 查看策略详情</summary>
+          <div id="privacy-status" class="privacy-status">
+            <div><span>模型配置</span><strong>读取中</strong></div>
+            <div><span>网络策略</span><strong>读取中</strong></div>
+            <div><span>原始记录外发</span><strong>禁止</strong></div>
+            <div><span>创伤内容外发</span><strong>阻断</strong></div>
+            <div><span>服务监听</span><strong>127.0.0.1</strong></div>
+          </div>
+          </details>
+          <div class="privacy-stack">
+            <section class="settings-panel memory-store-panel" aria-labelledby="memory-store-title">
+              <div class="section-heading compact">
+                <div>
+                  <p class="eyebrow">Beta 实验</p>
+                  <h2 id="memory-store-title">记忆库版本</h2>
+                </div>
+                <span id="memory-store-active-badge" class="offline-badge ui-badge" data-variant="secondary">读取中</span>
+              </div>
+              <p class="settings-hint">新版本只创建空的本地 SQLite 库，不会复制旧库内容；切换后所有记忆、人物和图谱关系一起切换。</p>
+              <div id="memory-store-version-list" class="memory-store-version-list"></div>
+              <form id="memory-store-create-form" class="memory-store-create-form">
+                <label for="memory-store-name">新版本名称</label>
+                <div class="memory-store-create-actions">
+                  <input id="memory-store-name" maxlength="80" placeholder="例如：AnswerMemory Beta">
+                  <button class="secondary-button" type="submit">创建空版本</button>
+                </div>
+              </form>
+            </section>
+            <form id="privacy-settings-form" class="settings-panel">
+              <div class="section-heading compact"><div><p class="eyebrow">运行时策略</p><h2>外部模型权限</h2></div></div>
+              <label class="toggle-row"><span>允许模型通道</span><input id="privacy-model-enabled" type="checkbox"></label>
+              <label class="toggle-row"><span>开启网络发送</span><input id="privacy-network-enabled" type="checkbox"></label>
+              <label class="toggle-row"><span>允许原始记录外发</span><input id="privacy-raw-source" type="checkbox"></label>
+              <label class="toggle-row"><span>禁止已知人物真实姓名通过 PsyMemory 外发</span><input id="privacy-forbid-person-name" type="checkbox"></label>
+              <p class="settings-hint">此开关会脱敏已识别的人名。尚未识别的姓名可能漏网；如需确保原文不外发，请关闭网络发送。</p>
+              <p id="privacy-policy-summary" class="settings-hint">外部模型首次启用或隐私范围扩大时，需要在这里确认一次；日常操作不会重复询问。</p>
+              <p id="privacy-redaction-summary" class="settings-hint"></p>
+              <label class="checkbox-label policy-acknowledgement"><input id="privacy-policy-acknowledgement" type="checkbox">我已了解当前模型、处理范围和默认脱敏规则</label>
+              <button class="secondary-button" type="submit">保存外发策略</button>
+            </form>
+            <form id="model-settings-form" class="settings-panel">
+              <div class="section-heading compact">
+                <div>
+                  <p class="eyebrow">模型偏好</p>
+                  <h2>模型配置</h2>
+                </div>
+              </div>
+              <label>服务商<input id="model-provider" required placeholder="siliconflow 或 openai-compatible"></label>
+              <label>接口地址<input id="model-base-url" type="url" required placeholder="https://api.siliconflow.cn/v1"></label>
+              <label>通用模型<input id="model-name" required></label>
+              <label>提取模型<input id="model-extraction-name" required></label>
+              <label>API 密钥<input id="model-api-key" type="password" autocomplete="new-password" placeholder="留空保留已保存的密钥"></label>
+              <p id="model-key-status" class="settings-hint" role="status"></p>
+              <label class="toggle-row"><span>启用此模型配置</span><input id="model-enabled" type="checkbox"></label>
+              <label class="toggle-row"><span>允许连接模型接口</span><input id="model-network-enabled" type="checkbox"></label>
+              <label class="toggle-row"><span>提取时开启思考</span><input id="model-extraction-thinking" type="checkbox"></label>
+              <label class="toggle-row">
+                <span>通用任务开启思考</span>
+                <input id="model-thinking-toggle" type="checkbox">
+              </label>
+              <p class="settings-hint">配置保存在本机。保存不会发送档案；允许模型处理原文后，再开始提取。留空密钥保留原配置。</p>
+              <button class="secondary-button" type="submit">保存模型设置</button>
+            </form>
+            <form id="privacy-form" class="preview-panel">
+              <label for="privacy-content">外发内容预览</label>
+              <textarea id="privacy-content" maxlength="12000" aria-describedby="privacy-content-error" placeholder="粘贴一段内容，检查脱敏结果"></textarea>
+              <p id="privacy-content-error" class="field-error" role="alert" hidden></p>
+              <div class="preview-options">
+                <select id="privacy-sensitivity" aria-label="内容敏感度">
+                  <option value="normal">普通</option>
+                  <option value="sensitive">敏感</option>
+                  <option value="trauma">创伤相关</option>
+                </select>
+                <label class="checkbox-label"><input id="privacy-consent" type="checkbox">本次允许发送</label>
+                <button class="secondary-button" type="submit">生成预览</button>
+              </div>
+            </form>
+          </div>
+        </div>
+        <div id="privacy-result" class="privacy-result" hidden></div>
+      </section>
+
+      <section class="view" id="view-settings">
+        <div class="view-heading">
+          <div>
+            <p class="eyebrow">长期记录管理</p>
+            <h1>其他设置</h1>
+            <p class="view-intro">这里管理已经退出日常工作台的历史记录，不改变拒绝、停用、人物不再提示或合并各自的含义。</p>
+          </div>
+        </div>
+        <div class="people-archive-layout">
+          <nav class="settings-subnav" aria-label="其他设置页面">
+            <button class="settings-subnav-current active" type="button" data-settings-page="archive" aria-current="page">归档</button>
+            <button class="settings-subnav-current" type="button" data-settings-page="port">AI 记忆连接</button>
+          </nav>
+          <div id="settings-archive-page" class="people-archive-main">
+            <div id="people-archive-status" class="people-archive-status" role="status" aria-live="polite">打开归档时读取当前记忆库。</div>
+            <div id="people-archive-all-empty" class="empty-state inline-empty" hidden><strong>暂无需要回看的归档</strong><span>停用、拒绝或合并过的记录会出现在这里。</span></div>
+            <section class="people-archive-section" aria-labelledby="stopped-understanding-title">
+              <div class="people-archive-section-heading">
+                <div><h2 id="stopped-understanding-title">已停用的理解</h2><p>内容仍可查看，但不会用于 AI；恢复使用只恢复当前条目，并登记待更新。</p></div>
+                <span id="stopped-understanding-count">0</span>
+              </div>
+              <div id="stopped-understanding-archive" class="people-archive-list"></div>
+            </section>
+            <section class="people-archive-section" aria-labelledby="rejected-review-title">
+              <div class="people-archive-section-heading">
+                <div><h2 id="rejected-review-title">被拒绝的理解与回答</h2><p>恢复只会回到待判断；重新确认前不会用于 AI，也不会触发模型。</p></div>
+                <span id="rejected-review-count">0</span>
+              </div>
+              <div id="rejected-review-archive" class="people-archive-list"></div>
+            </section>
+            <section class="people-archive-section" aria-labelledby="people-archive-suppression-title">
+              <div class="people-archive-section-heading">
+                <div><h2 id="people-archive-suppression-title">不再提示的人物</h2><p>恢复后回到待判断，不会直接确认人物或建立资料卡。</p></div>
+                <span id="people-archive-suppression-count">0</span>
+              </div>
+              <div id="people-archive-suppressions" class="people-archive-list"></div>
+            </section>
+            <section class="people-archive-section" aria-labelledby="people-archive-merge-title">
+              <div class="people-archive-section-heading">
+                <div><h2 id="people-archive-merge-title">人物合并历史</h2><p>保留身份、被合并人物和当时的确认记录均可查看，当前不提供撤销合并。</p></div>
+                <span id="people-archive-merge-count">0</span>
+              </div>
+              <div id="people-archive-merges" class="people-archive-list"></div>
+            </section>
+            <section class="people-archive-section" aria-labelledby="people-archive-person-title">
+              <div class="people-archive-section-heading">
+                <div><h2 id="people-archive-person-title">历史归档人物</h2><p>人物已退出当前目录，但原记录与归档原因仍然保留。</p></div>
+                <span id="people-archive-person-count">0</span>
+              </div>
+              <div id="people-archive-people" class="people-archive-list"></div>
+            </section>
+            <section class="people-archive-section" aria-labelledby="people-archive-legacy-title">
+              <div class="people-archive-section-heading">
+                <div><h2 id="people-archive-legacy-title">旧版不重要记录</h2><p>这是历史兼容数据，不等同于当前人物候选的“不再提示”。</p></div>
+                <span id="people-archive-legacy-count">0</span>
+              </div>
+              <div id="people-archive-legacy" class="people-archive-list"></div>
+            </section>
+          </div>
+          <div id="settings-port-page" class="port-settings-main" hidden>
+            <div class="port-overview" aria-label="Memory Port 状态总览">
+              <div><span>本地 Memory Port</span><strong id="port-overview-service">读取中</strong></div>
+              <div><span>当前记忆库</span><strong id="port-overview-store">读取中</strong></div>
+              <div><span>总体读取</span><strong id="port-overview-access">读取中</strong></div>
+              <div><span>启用的连接</span><strong id="port-overview-count">0 / 0</strong></div>
+              <button id="port-global-pause" class="secondary-button" type="button" disabled>暂停全部连接</button>
+            </div>
+            <p id="port-status-message" class="port-status-message" role="status" aria-live="polite">正在读取本机连接。</p>
+            <div class="port-workbench">
+              <aside class="port-connection-sidebar" aria-label="平台连接">
+                <div class="port-sidebar-heading"><strong>平台连接</strong><button id="port-new-connection" class="icon-button" type="button" title="新建连接" aria-label="新建连接"><span class="material-icon" aria-hidden="true">&#xe145;</span></button></div>
+                <div id="port-connection-list" class="port-connection-list"></div>
+              </aside>
+              <section id="port-detail" class="port-detail" hidden>
+                <header class="port-detail-header">
+                  <div><h2 id="port-connection-name">连接</h2><p id="port-connection-subtitle"></p><span id="port-connection-state" class="offline-badge ui-badge" data-variant="secondary"></span></div>
+                  <div class="port-title-actions">
+                    <button id="port-connection-toggle" class="secondary-button" type="button">暂停</button>
+                    <details class="port-more-menu"><summary aria-label="更多操作"><span class="material-icon" aria-hidden="true">&#xeae1;</span></summary><button id="port-revoke-connection" class="danger-text" type="button">撤销此连接</button></details>
+                  </div>
+                </header>
+                <div class="port-tabs" role="tablist" aria-label="连接管理">
+                  <button id="port-tab-permissions" class="active" type="button" data-port-tab="permissions" role="tab" aria-selected="true" aria-controls="port-permissions-panel">记忆权限</button>
+                  <button id="port-tab-logs" type="button" data-port-tab="logs" role="tab" aria-selected="false" aria-controls="port-logs-panel" tabindex="-1">诊断与日志</button>
+                </div>
+                <div id="port-permissions-panel" class="port-panel" role="tabpanel" aria-labelledby="port-tab-permissions">
+                  <div class="port-grant-list">
+                    <label><span><strong>事件</strong><small>返回事件及理解该事件必要的脱敏人物称呼、关系和角色。</small></span><input id="port-grant-events" type="checkbox"></label>
+                    <label><span><strong>人物</strong><small>返回已保存人物卡和本次问题必要的限定关联经历。</small></span><input id="port-grant-people" type="checkbox"></label>
+                    <label><span><strong>回答</strong><small>读取当前有效的回答，包括模型整理的内容；可修正或撤回，不附带未授权的来源原文。</small></span><input id="port-grant-answers" type="checkbox"></label>
+                    <label><span><strong>资源</strong><small>读取当前有效的资源，包括模型整理的内容；可修正或撤回。</small></span><input id="port-grant-resources" type="checkbox"></label>
+                    <label><span><strong>事件洞察</strong><small>读取当前有效的洞察，包括模型整理的内容；可修正或撤回，不附带来源原文。</small></span><input id="port-grant-insights" type="checkbox"></label>
+                    <label><span><strong>图式</strong><small>仅指你已确认的个人模式；相关事件还需通过关联、资格和相关度检查。</small></span><select id="port-grant-patterns"><option value="off">不开放</option><option value="summary">仅图式</option><option value="with_related_events">图式及相关事件</option></select></label>
+                  </div>
+                  <button id="port-save-grants" class="primary-button" type="button">保存权限</button>
+                </div>
+                <div id="port-logs-panel" class="port-panel" role="tabpanel" aria-labelledby="port-tab-logs" hidden>
+                  <div class="port-diagnostic-line">
+                    <button id="port-diagnostic-button" class="icon-button" type="button" aria-label="测试连接" title="测试连接"><span class="material-icon" aria-hidden="true">&#xe5d5;</span></button>
+                    <span id="port-diagnostic-result">尚未检测</span>
+                  </div>
+                  <details class="port-technical-details"><summary>连接技术信息</summary><dl><dt>记忆库</dt><dd id="port-technical-store"></dd><dt>协议</dt><dd id="port-technical-transport"></dd><dt>授权代次</dt><dd id="port-technical-generation"></dd></dl></details>
+                  <div id="port-log-list" class="port-log-list"></div>
+                  <button id="port-load-more-logs" class="secondary-button" type="button" hidden>加载更早记录</button>
+                </div>
+              </section>
+              <div id="port-empty" class="port-empty"><strong>还没有 AI 连接</strong><span>新建连接后，选择允许读取的记忆范围。</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <dialog id="person-card-leave-dialog" class="person-card-leave-dialog" aria-labelledby="person-card-leave-title">
+    <h2 id="person-card-leave-title">人物卡有未保存的修改</h2>
+    <p>保存后再离开，或放弃这次修改。</p>
+    <div class="person-card-leave-actions">
+      <button type="button" class="text-button" data-person-card-choice="cancel">继续编辑</button>
+      <button type="button" class="secondary-button" data-person-card-choice="discard">放弃修改</button>
+      <button type="button" class="primary-button" data-person-card-choice="save">保存并离开</button>
+    </div>
+  </dialog>
+  <dialog id="port-create-dialog" class="port-create-dialog">
+    <form id="port-create-form">
+      <div><p class="eyebrow">Personal Memory Port</p><h2>新建 AI 连接</h2></div>
+      <label>连接名称<input name="name" maxlength="80" required placeholder="例如：我的 ChatGPT"></label>
+      <label>平台<select name="platform"><option value="chatgpt">ChatGPT</option><option value="deepseek_harness">DeepSeek Harness</option><option value="codex">Codex</option><option value="custom">其他平台</option></select></label>
+      <fieldset><legend>首次允许读取</legend><label><input id="port-create-grant-events" type="checkbox" checked>事件</label><label><input id="port-create-grant-people" type="checkbox">人物</label><label><input id="port-create-grant-answers" type="checkbox" checked>回答</label><label><input id="port-create-grant-resources" type="checkbox">资源</label><label><input id="port-create-grant-insights" type="checkbox">事件洞察</label><label>图式<select id="port-create-grant-patterns"><option value="off">不开放</option><option value="summary">仅图式</option><option value="with_related_events">图式及相关事件</option></select></label></fieldset>
+      <p>数据库保留在本机；获准的少量记忆片段会发送给所连接的平台处理。授权也包含以后新增且符合条件的同类记忆。</p>
+      <div class="feedback-actions"><button id="port-create-cancel" class="secondary-button" type="button">取消</button><button class="primary-button" type="submit">确认并创建</button></div>
+    </form>
+  </dialog>
+  <script src="/assets/workbench_session.js" defer></script>
+  <script src="/assets/person_card_controller.js" defer></script>
+  <script src="/assets/paged_list_controller.js" defer></script>
+  <script src="/assets/timeline_view.js" defer></script>
+  <script src="/assets/understanding_update.js" defer></script>
+  <script src="/assets/workbench_review.js" defer></script>
+  <script src="/assets/resource_review_ui.js" defer></script>
+  <script src="/assets/workbench_outbound.js" defer></script>
+  <script src="/assets/workbench_port.js" defer></script>
+  <script src="/assets/source_archive.js" defer></script>
+  <script src="/assets/event_editor.js" defer></script>
+  <script src="/assets/workbench_components.js" defer></script>
+  <script src="/assets/graph_filter_state.js" defer></script>
+  <script src="/assets/graph_filter_ui.js" defer></script>
+  <script src="/assets/reviewed_preview.js" defer></script>
+  <script src="/assets/app.js" defer></script>
+</body>
+</html>

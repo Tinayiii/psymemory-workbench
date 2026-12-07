@@ -1,0 +1,56 @@
+:root {
+  --wb-title: #F1F1EC;
+  --wb-text: #ECECE7;
+  --wb-text-secondary: #B8C2CD;
+  --wb-text-muted: #92A1AE;
+  --wb-link: #A3BFCE;
+  --wb-focus: #A4AFD0;
+
+  --wb-nav-idle: #7B828B;
+  --wb-nav-active: #F1F1ED;
+  --wb-nav-hover: #DDDDDD;
+  --wb-archive-tab-idle: #929BA4;
+  --wb-archive-tab-active: #F0F2EF;
+  --wb-import-tab-idle: #98A8B5;
+  --wb-import-tab-active: #EFF1EC;
+
+  --wb-section-count: #8C99A5;
+  --wb-archive-count: #929BA4;
+  --wb-search-count: #9FAEB9;
+  --wb-filter-count: #71808E;
+  --wb-filter-idle: #8A96A3;
+  --wb-filter-active: #E1E7EC;
+  --wb-review-filter-idle: #909AA5;
+  --wb-review-filter-active: #ECE7D3;
+
+  --wb-search-text: #E5E8EB;
+  --wb-search-placeholder: #75828D;
+  --wb-archive-placeholder: #707A85;
+  --wb-import-field-label: #B4C0CA;
+  --wb-dialog-title: #DCE4EC;
+  --wb-dialog-text: #DCE4EC;
+  --wb-file-selection: #DCE4EC;
+
+  --wb-card-title: #E8E9E5;
+  --wb-card-text: #E1E3DF;
+  --wb-card-category: #B0BDC8;
+  --wb-card-action: #AAB9C6;
+  --wb-review-status: #8DA59A;
+  --wb-card-time: #78838E;
+  --wb-person-status: #D1B982;
+
+  --wb-on-primary: #191B1E;
+  --wb-on-quiet: #A7AFB8;
+  --wb-on-secondary: #D9DFE3;
+
+  --wb-graph-legend: #959DA6;
+  --wb-graph-link: #B4BBC6;
+  --wb-graph-label: #AAAEB4;
+  --wb-graph-label-l2: #E0E4E8;
+  --wb-graph-label-l3: #EBC4DD;
+  --wb-graph-label-schema: #C8BEE8;
+  --wb-graph-label-element: #B8BEC5;
+  --wb-graph-label-primary: #E6E8E8;
+  --wb-graph-label-evidence: #C7CBD0;
+  --wb-graph-label-event: #AFB4B9;
+}

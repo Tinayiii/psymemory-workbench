@@ -1,0 +1,1354 @@
+{
+  "version": "2026-12-07-original-v1",
+  "source_kind": "psymemory-original-v1",
+  "license": "MIT",
+  "usage": "PsyMemory 自行编写的整理说明。条目用于回看原文中的候选线索，须由使用者核对，不能用来作临床判断。",
+  "schemas": [
+    {
+      "schema_id": "abandonment_instability",
+      "schema_domain": "disconnection_rejection",
+      "definition_core": "联系或安排变化时，倾向预期一段重要关系难以持续。",
+      "core_expectations": [
+        "重要的人不会一直在",
+        "一旦依赖就可能被离开或替代"
+      ],
+      "trigger_signatures": [
+        "重要他人联系或投入下降",
+        "关系安排改变或出现竞争者"
+      ],
+      "self_relevant_appraisals": [
+        "我会被抛下",
+        "我不再重要"
+      ],
+      "emotion_body_patterns": [
+        "恐慌、悲伤、嫉妒、被抽空感"
+      ],
+      "coping_patterns": {
+        "surrender": [
+          "留在不稳定关系中等待"
+        ],
+        "avoidance": [
+          "关系变重要时退出"
+        ],
+        "overcompensation": [
+          "控制、测试或反复确认"
+        ]
+      },
+      "belongs_when": [
+        "触发后反复出现被离开意义及抓紧、退出或测试等应对"
+      ],
+      "not_belongs_when": [
+        "一次正常分别或现实关系确已终止",
+        "只有某个人或某场景相同而心理链条不同"
+      ],
+      "objective_stressor_checks": [
+        "对方是否确实失联、违约或终止关系"
+      ],
+      "adjacent_schema_distinctions": [
+        "纠缠侧重没有对方就不知道自己是谁",
+        "情感剥夺侧重支持不会被满足"
+      ],
+      "corrective_or_resource_patterns": [
+        "能承受暂时分离并使用多来源支持"
+      ],
+      "source_refs": [
+        "https://www.schematherapysociety.org/Schema-Therapy"
+      ],
+      "review_status": "original_editorial",
+      "source_detail": {
+        "title": "遗弃与不稳定",
+        "sha256": "d911a9c0c5c6c72510837c3ff7eb112ac9fa6799e4cd27e4d542cad1f4daf7ba",
+        "sections": [
+          {
+            "heading": "PsyMemory 整理说明",
+            "markdown": "联系或安排变化时，倾向预期一段重要关系难以持续。 回看时应同时检查现实处境、其他解释和相反事例，再决定这一线索是否贴近原文。"
+          }
+        ]
+      },
+      "emotion_source": {
+        "markdown": "情绪词仅用于整理原文表达。常用词包括 恐慌、悲伤、强烈嫉妒、被替代感、空荡、被抽空、对距离变化高度敏感、对关系细节反复确认、难以相信“暂时离开不等于永久离开”。记录时保留材料明确表达的内容。"
+      },
+      "emotion_terms": [
+        "恐慌",
+        "悲伤",
+        "强烈嫉妒",
+        "被替代感",
+        "空荡",
+        "被抽空",
+        "对距离变化高度敏感",
+        "对关系细节反复确认",
+        "难以相信“暂时离开不等于永久离开”"
+      ]
+    },
+    {
+      "schema_id": "mistrust_abuse",
+      "schema_domain": "disconnection_rejection",
+      "definition_core": "进入互动时，倾向预期他人会利用自己或造成伤害。",
+      "core_expectations": [
+        "靠近我的人会伤害或利用我",
+        "暴露弱点会付出代价"
+      ],
+      "trigger_signatures": [
+        "言行不一致、隐瞒或权力不对等",
+        "边界被触碰或被要求快速信任"
+      ],
+      "self_relevant_appraisals": [
+        "对方有隐藏目的",
+        "我必须时刻警惕"
+      ],
+      "emotion_body_patterns": [
+        "恐惧、愤怒、紧绷、被背叛感"
+      ],
+      "coping_patterns": {
+        "surrender": [
+          "接受伤害或反复进入不安全关系"
+        ],
+        "avoidance": [
+          "不透露信息并撤离"
+        ],
+        "overcompensation": [
+          "抢先攻击、测试或控制"
+        ]
+      },
+      "belongs_when": [
+        "把模糊互动反复解释为恶意并形成稳定防御链条"
+      ],
+      "not_belongs_when": [
+        "对真实欺骗、虐待或越界的现实警觉"
+      ],
+      "objective_stressor_checks": [
+        "是否存在可核实的威胁、操控、欺骗或边界侵犯"
+      ],
+      "adjacent_schema_distinctions": [
+        "遗弃害怕对方离开，不信任害怕对方靠近后伤害"
+      ],
+      "corrective_or_resource_patterns": [
+        "分级信任、核实现实证据和保护边界"
+      ],
+      "source_refs": [
+        "https://www.schematherapysociety.org/Schema-Therapy"
+      ],
+      "review_status": "original_editorial",
+      "source_detail": {
+        "title": "不信任与伤害",
+        "sha256": "ac4eed93e94a45ddb73658be433b5e9fae3c951493a11fa1607c781f04a65129",
+        "sections": [
+          {
+            "heading": "PsyMemory 整理说明",
+            "markdown": "进入互动时，倾向预期他人会利用自己或造成伤害。 回看时应同时检查现实处境、其他解释和相反事例，再决定这一线索是否贴近原文。"
+          }
+        ]
+      },
+      "emotion_source": {
+        "markdown": "情绪词仅用于整理原文表达。常用词包括 害怕、紧绷、警惕、无助、被背叛感、愤怒、怨恨、厌恶、羞耻、麻木、难以放松、合理警觉、边界保护和图式放大可以同时存在。记录时保留材料明确表达的内容。"
+      },
+      "emotion_terms": [
+        "害怕",
+        "紧绷",
+        "警惕",
+        "无助",
+        "被背叛感",
+        "愤怒",
+        "怨恨",
+        "厌恶",
+        "羞耻",
+        "麻木",
+        "难以放松",
+        "合理警觉",
+        "边界保护和图式放大可以同时存在"
+      ]
+    },
+    {
+      "schema_id": "emotional_deprivation",
+      "schema_domain": "disconnection_rejection",
+      "definition_core": "表达需要时，倾向预期自己难以得到理解、照顾或支持。",
+      "core_expectations": [
+        "没有人会真正照顾或理解我",
+        "遇到困难只能自己撑"
+      ],
+      "trigger_signatures": [
+        "需要安慰、理解、保护或指导却没有回应"
+      ],
+      "self_relevant_appraisals": [
+        "我的感受没有位置",
+        "说了也没用"
+      ],
+      "emotion_body_patterns": [
+        "孤独、失落、悲伤、无助"
+      ],
+      "coping_patterns": {
+        "surrender": [
+          "选择情感冷淡者"
+        ],
+        "avoidance": [
+          "不表达需要"
+        ],
+        "overcompensation": [
+          "只照顾别人而不接受照顾"
+        ]
+      },
+      "belongs_when": [
+        "对关爱、共情或保护形成重复缺失预期并影响求助"
+      ],
+      "not_belongs_when": [
+        "一次未被理解",
+        "当前确实没有合适支持资源"
+      ],
+      "objective_stressor_checks": [
+        "他人是否客观上缺席、无能力或拒绝提供支持"
+      ],
+      "adjacent_schema_distinctions": [
+        "依赖无能侧重自己做不到，情感剥夺侧重别人不会支持"
+      ],
+      "corrective_or_resource_patterns": [
+        "能识别需要、提出具体请求并接纳可靠支持"
+      ],
+      "source_refs": [
+        "https://www.schematherapysociety.org/Schema-Therapy"
+      ],
+      "review_status": "original_editorial",
+      "source_detail": {
+        "title": "情感剥夺",
+        "sha256": "8874ddb9b0bab41f218167347e95f2c81758a9d480ebe50a3f716b167fa8e1cf",
+        "sections": [
+          {
+            "heading": "PsyMemory 整理说明",
+            "markdown": "表达需要时，倾向预期自己难以得到理解、照顾或支持。 回看时应同时检查现实处境、其他解释和相反事例，再决定这一线索是否贴近原文。"
+          }
+        ]
+      },
+      "emotion_source": {
+        "markdown": "情绪词仅用于整理原文表达。常用词包括 失落、悲伤、无助、孤独、空虚、不被理解感、无人可依靠感、提出需要时的羞耻或失望。记录时保留材料明确表达的内容。"
+      },
+      "emotion_terms": [
+        "失落",
+        "悲伤",
+        "无助",
+        "孤独",
+        "空虚",
+        "不被理解感",
+        "无人可依靠感",
+        "提出需要时的羞耻或失望"
+      ]
+    },
+    {
+      "schema_id": "defectiveness_shame",
+      "schema_domain": "disconnection_rejection",
+      "definition_core": "面对评价或亲近时，倾向把自身不足理解为不值得被接纳。",
+      "core_expectations": [
+        "真实的我被看见就会被嫌弃",
+        "局部问题证明我整个人很糟"
+      ],
+      "trigger_signatures": [
+        "自我暴露、亲密、批评、拒绝或比较"
+      ],
+      "self_relevant_appraisals": [
+        "我天生有问题",
+        "我不值得被尊重或爱"
+      ],
+      "emotion_body_patterns": [
+        "羞耻、羞愧、自责、想躲藏"
+      ],
+      "coping_patterns": {
+        "surrender": [
+          "接受贬低"
+        ],
+        "avoidance": [
+          "隐藏真实自我或回避展示"
+        ],
+        "overcompensation": [
+          "完美形象、优越或攻击批评者"
+        ]
+      },
+      "belongs_when": [
+        "把具体错误或特质扩展为整体自我定罪，并反复隐藏或补偿"
+      ],
+      "not_belongs_when": [
+        "对具体错误的适度内疚和修复",
+        "客观技能差距或现实歧视本身"
+      ],
+      "objective_stressor_checks": [
+        "是否确有羞辱、歧视、霸凌或不公平评价"
+      ],
+      "adjacent_schema_distinctions": [
+        "失败侧重能力成就，缺陷羞耻侧重整个人不值得被爱"
+      ],
+      "corrective_or_resource_patterns": [
+        "区分行为与人格价值并允许真实自我被看见"
+      ],
+      "source_refs": [
+        "https://www.schematherapysociety.org/Schema-Therapy"
+      ],
+      "review_status": "original_editorial",
+      "source_detail": {
+        "title": "缺陷与羞耻",
+        "sha256": "704590862509b89580a284b0b0efe74949fec281535eaaea78833842e66881ac",
+        "sections": [
+          {
+            "heading": "PsyMemory 整理说明",
+            "markdown": "面对评价或亲近时，倾向把自身不足理解为不值得被接纳。 回看时应同时检查现实处境、其他解释和相反事例，再决定这一线索是否贴近原文。"
+          }
+        ]
+      },
+      "emotion_source": {
+        "markdown": "情绪词仅用于整理原文表达。常用词包括 羞耻、羞愧、自责、对自我的愤怒。记录时保留材料明确表达的内容。"
+      },
+      "emotion_terms": [
+        "羞耻",
+        "羞愧",
+        "自责",
+        "对自我的愤怒"
+      ]
+    },
+    {
+      "schema_id": "social_isolation_alienation",
+      "schema_domain": "disconnection_rejection",
+      "definition_core": "参与群体时，倾向认为自己无法融入或与他人缺少共同之处。",
+      "core_expectations": [
+        "我永远是外来者",
+        "别人只是礼貌而不是真正接纳"
+      ],
+      "trigger_signatures": [
+        "进入群体、看到群体默契或暴露差异"
+      ],
+      "self_relevant_appraisals": [
+        "我和他们不是一类人",
+        "我无法自然融入"
+      ],
+      "emotion_body_patterns": [
+        "孤独、疏离、不合群、无归属感"
+      ],
+      "coping_patterns": {
+        "surrender": [
+          "退到群体边缘"
+        ],
+        "avoidance": [
+          "不参加群体活动"
+        ],
+        "overcompensation": [
+          "过度模仿或贬低群体"
+        ]
+      },
+      "belongs_when": [
+        "即使有参与机会仍反复预期自己本质上不属于"
+      ],
+      "not_belongs_when": [
+        "客观被排挤",
+        "群体确实不适合个人价值或偏好"
+      ],
+      "objective_stressor_checks": [
+        "是否存在排斥、欺凌、歧视或明显文化不匹配"
+      ],
+      "adjacent_schema_distinctions": [
+        "情感剥夺是不会被理解，社会隔离是不属于群体"
+      ],
+      "corrective_or_resource_patterns": [
+        "找到适配群体并体验差异仍可共存"
+      ],
+      "source_refs": [
+        "https://www.schematherapysociety.org/Schema-Therapy"
+      ],
+      "review_status": "original_editorial",
+      "source_detail": {
+        "title": "社交隔离",
+        "sha256": "ce9ffd1440f2bcbce690fa14717055c603953855c6204a943475084ec81fff49",
+        "sections": [
+          {
+            "heading": "PsyMemory 整理说明",
+            "markdown": "参与群体时，倾向认为自己无法融入或与他人缺少共同之处。 回看时应同时检查现实处境、其他解释和相反事例，再决定这一线索是否贴近原文。"
+          }
+        ]
+      },
+      "emotion_source": {
+        "markdown": "情绪词仅用于整理原文表达。常用词包括 孤独、被遗弃感、不合群感、无归属感。记录时保留材料明确表达的内容。"
+      },
+      "emotion_terms": [
+        "孤独",
+        "被遗弃感",
+        "不合群感",
+        "无归属感"
+      ]
+    },
+    {
+      "schema_id": "dependence_incompetence",
+      "schema_domain": "impaired_autonomy_performance",
+      "definition_core": "面对生活任务时，倾向低估独立处理问题的能力。",
+      "core_expectations": [
+        "我自己处理不了",
+        "必须有人告诉我怎么做"
+      ],
+      "trigger_signatures": [
+        "独立决定、新任务或缺少权威确认"
+      ],
+      "self_relevant_appraisals": [
+        "我的判断不可信",
+        "没人带我就会搞砸"
+      ],
+      "emotion_body_patterns": [
+        "焦虑、无助、自我怀疑"
+      ],
+      "coping_patterns": {
+        "surrender": [
+          "交出决定权"
+        ],
+        "avoidance": [
+          "避开独立任务"
+        ],
+        "overcompensation": [
+          "拒绝任何帮助的极端独立"
+        ]
+      },
+      "belongs_when": [
+        "客观能力与主观无能评价明显不一致且反复依赖确认"
+      ],
+      "not_belongs_when": [
+        "合理求助、协作或初学者需要指导",
+        "现实中确实缺乏技能或资源"
+      ],
+      "objective_stressor_checks": [
+        "任务是否超出当前经验、权限或资源"
+      ],
+      "adjacent_schema_distinctions": [
+        "失败侧重成就比较，依赖无能侧重日常独立运作"
+      ],
+      "corrective_or_resource_patterns": [
+        "分级尝试、允许求助并积累自主成功经验"
+      ],
+      "source_refs": [
+        "https://www.schematherapysociety.org/Schema-Therapy"
+      ],
+      "review_status": "original_editorial",
+      "source_detail": {
+        "title": "依赖与无能",
+        "sha256": "5cde6e12eddc69fd51ccb311702bd86bc233afed53f640d6df7c1c30d514e2de",
+        "sections": [
+          {
+            "heading": "PsyMemory 整理说明",
+            "markdown": "面对生活任务时，倾向低估独立处理问题的能力。 回看时应同时检查现实处境、其他解释和相反事例，再决定这一线索是否贴近原文。"
+          }
+        ]
+      },
+      "emotion_source": {
+        "markdown": "情绪词仅用于整理原文表达。常用词包括 无助。记录时保留材料明确表达的内容。"
+      },
+      "emotion_terms": [
+        "无助"
+      ]
+    },
+    {
+      "schema_id": "vulnerability_harm_illness",
+      "schema_domain": "impaired_autonomy_performance",
+      "definition_core": "面对不确定情况时，倾向预期严重危险且认为难以应付。",
+      "core_expectations": [
+        "灾难随时会发生",
+        "一旦发生我无法应对"
+      ],
+      "trigger_signatures": [
+        "身体异常、不确定风险、事故消息或失控感"
+      ],
+      "self_relevant_appraisals": [
+        "危险概率很高",
+        "我没有恢复或应对能力"
+      ],
+      "emotion_body_patterns": [
+        "恐惧、恐慌、持续警觉"
+      ],
+      "coping_patterns": {
+        "surrender": [
+          "反复检查和寻求保证"
+        ],
+        "avoidance": [
+          "回避被认为危险的活动"
+        ],
+        "overcompensation": [
+          "极端安全控制"
+        ]
+      },
+      "belongs_when": [
+        "持续高估风险并低估应对能力，形成检查、回避或控制循环"
+      ],
+      "not_belongs_when": [
+        "有证据的医疗或安全风险",
+        "合理预防和专业评估"
+      ],
+      "objective_stressor_checks": [
+        "是否存在临床症状、事故概率或现实安全警报"
+      ],
+      "adjacent_schema_distinctions": [
+        "消极悲观更广泛预期事情会变坏"
+      ],
+      "corrective_or_resource_patterns": [
+        "按概率评估风险、采取适度措施并识别恢复资源"
+      ],
+      "source_refs": [
+        "https://www.schematherapysociety.org/Schema-Therapy"
+      ],
+      "review_status": "original_editorial",
+      "source_detail": {
+        "title": "易受伤害",
+        "sha256": "866939f4cf7bb8ad03d5d2c23cdb395212f47a47fa9d010dab06a6d169fb829e",
+        "sections": [
+          {
+            "heading": "PsyMemory 整理说明",
+            "markdown": "面对不确定情况时，倾向预期严重危险且认为难以应付。 回看时应同时检查现实处境、其他解释和相反事例，再决定这一线索是否贴近原文。"
+          }
+        ]
+      },
+      "emotion_source": {
+        "markdown": "情绪词仅用于整理原文表达。常用词包括 恐慌、担忧、痛苦、无力、无助。记录时保留材料明确表达的内容。"
+      },
+      "emotion_terms": [
+        "恐慌",
+        "担忧",
+        "痛苦",
+        "无力",
+        "无助"
+      ]
+    },
+    {
+      "schema_id": "enmeshment_undeveloped_self",
+      "schema_domain": "impaired_autonomy_performance",
+      "definition_core": "与重要他人关系紧密时，自己的选择与对方的期待难以区分。",
+      "core_expectations": [
+        "离开重要他人我不知道自己是谁",
+        "与对方不同就是背叛"
+      ],
+      "trigger_signatures": [
+        "与重要他人意见不同、分离或自主选择"
+      ],
+      "self_relevant_appraisals": [
+        "我必须负责对方的幸福",
+        "我的选择需要对方定义"
+      ],
+      "emotion_body_patterns": [
+        "内疚、空虚、窒息、无方向"
+      ],
+      "coping_patterns": {
+        "surrender": [
+          "让关系定义身份"
+        ],
+        "avoidance": [
+          "回避深度关系"
+        ],
+        "overcompensation": [
+          "凡事反对以证明独立"
+        ]
+      },
+      "belongs_when": [
+        "特定重要他人反复触发身份、边界与自主性的丧失"
+      ],
+      "not_belongs_when": [
+        "亲密、互相影响或文化中的家庭责任",
+        "只因同一个人物反复出现"
+      ],
+      "objective_stressor_checks": [
+        "是否存在现实照护责任、经济依赖或强迫控制"
+      ],
+      "adjacent_schema_distinctions": [
+        "遗弃侧重关系是否持续，纠缠侧重自我是否独立存在"
+      ],
+      "corrective_or_resource_patterns": [
+        "保持连接同时拥有独立偏好、边界和方向"
+      ],
+      "source_refs": [
+        "https://www.schematherapysociety.org/Schema-Therapy"
+      ],
+      "review_status": "original_editorial",
+      "source_detail": {
+        "title": "纠缠与自我未发展",
+        "sha256": "814950405b9c0521757eb18f97b8848e2a51697d08ef65eba55af1f331d7fdfd",
+        "sections": [
+          {
+            "heading": "PsyMemory 整理说明",
+            "markdown": "与重要他人关系紧密时，自己的选择与对方的期待难以区分。 回看时应同时检查现实处境、其他解释和相反事例，再决定这一线索是否贴近原文。"
+          }
+        ]
+      },
+      "emotion_source": {
+        "markdown": "情绪词仅用于整理原文表达。常用词包括 失去的时候会恐慌、无法得到帮助时会无助、融合的时候会快乐、无法依靠的时候会痛苦。记录时保留材料明确表达的内容。"
+      },
+      "emotion_terms": [
+        "失去的时候会恐慌",
+        "无法得到帮助时会无助",
+        "融合的时候会快乐",
+        "无法依靠的时候会痛苦"
+      ]
+    },
+    {
+      "schema_id": "failure",
+      "schema_domain": "impaired_autonomy_performance",
+      "definition_core": "面对表现和比较时，倾向把暂时的困难理解为自己必然失败。",
+      "core_expectations": [
+        "我终究会失败",
+        "一次不熟练证明我没有能力"
+      ],
+      "trigger_signatures": [
+        "评价、竞争、新任务、比较或成果被修改"
+      ],
+      "self_relevant_appraisals": [
+        "我能力根本不行",
+        "未来也不会成功"
+      ],
+      "emotion_body_patterns": [
+        "羞耻、焦虑、挫败、无力"
+      ],
+      "coping_patterns": {
+        "surrender": [
+          "选择低于能力的任务"
+        ],
+        "avoidance": [
+          "拖延、不展示或不尝试"
+        ],
+        "overcompensation": [
+          "过度工作和必须赢"
+        ]
+      },
+      "belongs_when": [
+        "把局部表现泛化为固定整体能力和未来失败"
+      ],
+      "not_belongs_when": [
+        "具体技能差距、准备不足或现实绩效问题",
+        "成长阶段的正常生疏"
+      ],
+      "objective_stressor_checks": [
+        "任务资源、经验、标准与反馈是否客观合理"
+      ],
+      "adjacent_schema_distinctions": [
+        "缺陷羞耻是整个人有问题，失败是成就能力不行"
+      ],
+      "corrective_or_resource_patterns": [
+        "把局部技能差距转为可学习步骤"
+      ],
+      "source_refs": [
+        "https://www.schematherapysociety.org/Schema-Therapy"
+      ],
+      "review_status": "original_editorial",
+      "source_detail": {
+        "title": "失败",
+        "sha256": "422ada5ae6325b6c8c64a33c91f9c0541948e99fd4183fe16919d9ea57f7d8df",
+        "sections": [
+          {
+            "heading": "PsyMemory 整理说明",
+            "markdown": "面对表现和比较时，倾向把暂时的困难理解为自己必然失败。 回看时应同时检查现实处境、其他解释和相反事例，再决定这一线索是否贴近原文。"
+          }
+        ]
+      },
+      "emotion_source": {
+        "markdown": "情绪词仅用于整理原文表达。常用词包括 自我怀疑、无力、羞耻、焦虑、挫败、嫉妒、沮丧、面对评价时的紧张、放弃后的短暂轻松与长期失落。记录时保留材料明确表达的内容。"
+      },
+      "emotion_terms": [
+        "自我怀疑",
+        "无力",
+        "羞耻",
+        "焦虑",
+        "挫败",
+        "嫉妒",
+        "沮丧",
+        "面对评价时的紧张",
+        "放弃后的短暂轻松与长期失落"
+      ]
+    },
+    {
+      "schema_id": "entitlement_grandiosity",
+      "schema_domain": "impaired_limits",
+      "definition_core": "共同规则产生限制时，倾向认为自己应享有额外例外或优先。",
+      "core_expectations": [
+        "我的需要应优先",
+        "普通规则不该限制我"
+      ],
+      "trigger_signatures": [
+        "被拒绝、等待、接受同等规则或他人设边界"
+      ],
+      "self_relevant_appraisals": [
+        "别人理应配合我",
+        "限制我是冒犯"
+      ],
+      "emotion_body_patterns": [
+        "愤怒、不耐烦、被冒犯感"
+      ],
+      "coping_patterns": {
+        "surrender": [
+          "要求迁就并忽视互惠"
+        ],
+        "avoidance": [
+          "回避公平评价"
+        ],
+        "overcompensation": [
+          "追求控制和优越"
+        ]
+      },
+      "belongs_when": [
+        "反复否认他人平等需要并要求无合理依据的特殊豁免"
+      ],
+      "not_belongs_when": [
+        "表达合理需要、保护边界或争取公平"
+      ],
+      "objective_stressor_checks": [
+        "规则是否不公、差异化需求是否有合理依据"
+      ],
+      "adjacent_schema_distinctions": [
+        "健康权利意识同时承认双方边界和协商"
+      ],
+      "corrective_or_resource_patterns": [
+        "自我尊重、互惠、共情和接受合理限制"
+      ],
+      "source_refs": [
+        "https://www.schematherapysociety.org/Schema-Therapy"
+      ],
+      "review_status": "original_editorial",
+      "source_detail": {
+        "title": "权利与优越",
+        "sha256": "09f436eb7a5f1de1f60154c55c5e4701dc458a7e1b560440459949db13f4d8b0",
+        "sections": [
+          {
+            "heading": "PsyMemory 整理说明",
+            "markdown": "共同规则产生限制时，倾向认为自己应享有额外例外或优先。 回看时应同时检查现实处境、其他解释和相反事例，再决定这一线索是否贴近原文。"
+          }
+        ]
+      },
+      "emotion_source": {
+        "markdown": "情绪词仅用于整理原文表达。常用词包括 愤怒、暴怒。记录时保留材料明确表达的内容。"
+      },
+      "emotion_terms": [
+        "愤怒",
+        "暴怒"
+      ]
+    },
+    {
+      "schema_id": "insufficient_self_control",
+      "schema_domain": "impaired_limits",
+      "definition_core": "面对不适或长期任务时，难以持续约束即时冲动和行动。",
+      "core_expectations": [
+        "不舒服就必须马上停止或缓解",
+        "即时冲动很难等待"
+      ],
+      "trigger_signatures": [
+        "无聊、冲动、延迟满足、正常挫折或持续投入"
+      ],
+      "self_relevant_appraisals": [
+        "不舒服说明不该继续",
+        "我无法等待"
+      ],
+      "emotion_body_patterns": [
+        "烦躁、急迫、挫败、羞耻"
+      ],
+      "coping_patterns": {
+        "surrender": [
+          "立即行动或放弃"
+        ],
+        "avoidance": [
+          "不设长期目标"
+        ],
+        "overcompensation": [
+          "惩罚性的极端控制"
+        ]
+      },
+      "belongs_when": [
+        "跨事件反复由正常不适引发逃避、冲动或失约"
+      ],
+      "not_belongs_when": [
+        "疲劳、抑郁、注意力问题、任务不合理或合理休息",
+        "退出伤害和不合理压榨"
+      ],
+      "objective_stressor_checks": [
+        "任务是否过载、目标是否真实认同、身体与环境资源是否足够"
+      ],
+      "adjacent_schema_distinctions": [
+        "拖延也可能来自失败、屈从或苛刻标准"
+      ],
+      "corrective_or_resource_patterns": [
+        "现实拆解、适度休息、暂停冲动并照顾未来自我"
+      ],
+      "source_refs": [
+        "https://www.schematherapysociety.org/Schema-Therapy"
+      ],
+      "review_status": "original_editorial",
+      "source_detail": {
+        "title": "自控不足",
+        "sha256": "4fa21cfef3c2613da2616e59436800f37aa6407ffccf0e8cba8d90b7a5332e49",
+        "sections": [
+          {
+            "heading": "PsyMemory 整理说明",
+            "markdown": "面对不适或长期任务时，难以持续约束即时冲动和行动。 回看时应同时检查现实处境、其他解释和相反事例，再决定这一线索是否贴近原文。"
+          }
+        ]
+      },
+      "emotion_source": {
+        "markdown": "情绪词仅用于整理原文表达。常用词包括 冲动升高时的急迫、兴奋、烦躁和难以等待、面对无聊、延迟满足或持续努力时的不耐烦、挫败、焦躁和厌烦、需要承担责任或面对冲突时的压力、抗拒和逃离冲动、放弃、拖延或冲动行动后的短暂轻松、后续内疚、羞耻、后悔或失望。记录时保留材料明确表达的内容。"
+      },
+      "emotion_terms": [
+        "冲动升高时的急迫",
+        "兴奋",
+        "烦躁和难以等待",
+        "面对无聊",
+        "延迟满足或持续努力时的不耐烦",
+        "挫败",
+        "焦躁和厌烦",
+        "需要承担责任或面对冲突时的压力",
+        "抗拒和逃离冲动",
+        "放弃",
+        "拖延或冲动行动后的短暂轻松",
+        "后续内疚",
+        "羞耻",
+        "后悔或失望"
+      ]
+    },
+    {
+      "schema_id": "subjugation",
+      "schema_domain": "other_directedness",
+      "definition_core": "互动中存在不同意见时，倾向压下自身意愿以维持关系。",
+      "core_expectations": [
+        "拒绝会遭到惩罚或离开",
+        "我的意见不重要"
+      ],
+      "trigger_signatures": [
+        "强势要求、权威压力、冲突或需要说不"
+      ],
+      "self_relevant_appraisals": [
+        "我没有选择",
+        "只有服从才安全"
+      ],
+      "emotion_body_patterns": [
+        "恐惧、委屈、压迫感、怨恨"
+      ],
+      "coping_patterns": {
+        "surrender": [
+          "服从并压抑需要"
+        ],
+        "avoidance": [
+          "避开协商和关系"
+        ],
+        "overcompensation": [
+          "本能反抗和控制"
+        ]
+      },
+      "belongs_when": [
+        "因害怕外部惩罚而反复放弃自身选择，并积累愤怒"
+      ],
+      "not_belongs_when": [
+        "自愿合作、双向妥协或合理听取专业建议",
+        "现实威胁下的生存策略"
+      ],
+      "objective_stressor_checks": [
+        "是否存在职权压迫、报复、经济控制或暴力"
+      ],
+      "adjacent_schema_distinctions": [
+        "自我牺牲主要由内疚驱动，屈从主要由恐惧驱动"
+      ],
+      "corrective_or_resource_patterns": [
+        "表达需要、允许他人失望并评估现实权力"
+      ],
+      "source_refs": [
+        "https://www.schematherapysociety.org/Schema-Therapy"
+      ],
+      "review_status": "original_editorial",
+      "source_detail": {
+        "title": "顺从",
+        "sha256": "54c62d06d570fa01c2c5884284cb1c4a5735a2b27dc17d33e14dd7f230f77757",
+        "sections": [
+          {
+            "heading": "PsyMemory 整理说明",
+            "markdown": "互动中存在不同意见时，倾向压下自身意愿以维持关系。 回看时应同时检查现实处境、其他解释和相反事例，再决定这一线索是否贴近原文。"
+          }
+        ]
+      },
+      "emotion_source": {
+        "markdown": "情绪词仅用于整理原文表达。常用词包括 恐惧、紧张、无助、委屈、被压迫感、被困住的窒息感、愤怒、怨恨、羞耻、内疚、自我怀疑、麻木、表达需要时的焦虑、疲惫、头痛或身体紧绷、不想说话、突然想远离对方、拖延、对小事异常烦躁、关系中的冷淡和撤回。记录时保留材料明确表达的内容。"
+      },
+      "emotion_terms": [
+        "恐惧",
+        "紧张",
+        "无助",
+        "委屈",
+        "被压迫感",
+        "被困住的窒息感",
+        "愤怒",
+        "怨恨",
+        "羞耻",
+        "内疚",
+        "自我怀疑",
+        "麻木",
+        "表达需要时的焦虑",
+        "疲惫",
+        "头痛或身体紧绷",
+        "不想说话",
+        "突然想远离对方",
+        "拖延",
+        "对小事异常烦躁",
+        "关系中的冷淡和撤回"
+      ]
+    },
+    {
+      "schema_id": "self_sacrifice",
+      "schema_domain": "other_directedness",
+      "definition_core": "他人提出需要时，倾向长期把自己的需要放到后面。",
+      "core_expectations": [
+        "不照顾别人就是自私或会伤害她",
+        "我应承担更多"
+      ],
+      "trigger_signatures": [
+        "他人痛苦、求助、失望或显得脆弱"
+      ],
+      "self_relevant_appraisals": [
+        "我有责任让对方好起来",
+        "我的需要可以以后再说"
+      ],
+      "emotion_body_patterns": [
+        "内疚、担忧、疲惫、委屈、怨恨"
+      ],
+      "coping_patterns": {
+        "surrender": [
+          "持续过度照顾"
+        ],
+        "avoidance": [
+          "远离任何需要自己的人"
+        ],
+        "overcompensation": [
+          "突然索取或撤回全部照顾"
+        ]
+      },
+      "belongs_when": [
+        "付出失去自由、互惠和自我照顾，并形成耗竭怨恨循环"
+      ],
+      "not_belongs_when": [
+        "自愿、有限、互惠的关心",
+        "紧急阶段的一次重要牺牲"
+      ],
+      "objective_stressor_checks": [
+        "是否存在真实照护责任、紧急事件或资源不对称"
+      ],
+      "adjacent_schema_distinctions": [
+        "屈从害怕惩罚，自我牺牲害怕伤害别人或成为自私的人"
+      ],
+      "corrective_or_resource_patterns": [
+        "帮助前评估意愿能力并允许别人承担责任"
+      ],
+      "source_refs": [
+        "https://www.schematherapysociety.org/Schema-Therapy"
+      ],
+      "review_status": "original_editorial",
+      "source_detail": {
+        "title": "自我牺牲",
+        "sha256": "9304bd38b67094a98736d1f0987a5b3f45e0e2c50db2e542cf57fe22ef1572ee",
+        "sections": [
+          {
+            "heading": "PsyMemory 整理说明",
+            "markdown": "他人提出需要时，倾向长期把自己的需要放到后面。 回看时应同时检查现实处境、其他解释和相反事例，再决定这一线索是否贴近原文。"
+          }
+        ]
+      },
+      "emotion_source": {
+        "markdown": "情绪词仅用于整理原文表达。常用词包括 对他人痛苦的焦虑、内疚、同情、担忧、责任感、疲惫、无力、委屈、怨恨、被忽略感、失望、空虚、不被珍惜的悲伤、表达自身需要时的羞耻、拒绝别人后的不安。记录时保留材料明确表达的内容。"
+      },
+      "emotion_terms": [
+        "对他人痛苦的焦虑",
+        "内疚",
+        "同情",
+        "担忧",
+        "责任感",
+        "疲惫",
+        "无力",
+        "委屈",
+        "怨恨",
+        "被忽略感",
+        "失望",
+        "空虚",
+        "不被珍惜的悲伤",
+        "表达自身需要时的羞耻",
+        "拒绝别人后的不安"
+      ]
+    },
+    {
+      "schema_id": "approval_seeking",
+      "schema_domain": "other_directedness",
+      "definition_core": "做选择或评价自己时，倾向过度依赖他人的赞许与关注。",
+      "core_expectations": [
+        "只有别人觉得我好我才有价值",
+        "没有认可就无法判断自己是否够好"
+      ],
+      "trigger_signatures": [
+        "评价、排名、发布作品、被忽视或偏离主流期待"
+      ],
+      "self_relevant_appraisals": [
+        "不被认可说明我不够好",
+        "外部成功证明我值得存在"
+      ],
+      "emotion_body_patterns": [
+        "评价焦虑、羞耻、嫉妒、空虚"
+      ],
+      "coping_patterns": {
+        "surrender": [
+          "迎合评价选择人生"
+        ],
+        "avoidance": [
+          "不展示以避免拒绝"
+        ],
+        "overcompensation": [
+          "贬低评价系统或刻意反主流"
+        ]
+      },
+      "belongs_when": [
+        "外部反应长期压过自身价值、兴趣和现实判断"
+      ],
+      "not_belongs_when": [
+        "喜欢肯定、使用专业反馈或追求有意义成就"
+      ],
+      "objective_stressor_checks": [
+        "评价是否关系现实机会、公平报酬或专业质量"
+      ],
+      "adjacent_schema_distinctions": [
+        "苛刻标准可在无人观看时仍要求完美"
+      ],
+      "corrective_or_resource_patterns": [
+        "建立包含自身价值、客观结果和他人反馈的多来源评价"
+      ],
+      "source_refs": [
+        "https://www.schematherapysociety.org/Schema-Therapy"
+      ],
+      "review_status": "original_editorial",
+      "source_detail": {
+        "title": "寻求认可",
+        "sha256": "abe8f63d3f3accbb46af2b80e554f4204a0e2a7d7da68031592aa7c289fa785e",
+        "sections": [
+          {
+            "heading": "PsyMemory 整理说明",
+            "markdown": "做选择或评价自己时，倾向过度依赖他人的赞许与关注。 回看时应同时检查现实处境、其他解释和相反事例，再决定这一线索是否贴近原文。"
+          }
+        ]
+      },
+      "emotion_source": {
+        "markdown": "情绪词仅用于整理原文表达。常用词包括 评价焦虑、紧张、羞耻、嫉妒、羡慕、不安全感、被忽视时的失落、被否定时的崩塌感、获得赞许时的兴奋、认可消退后的空虚、与人比较时的焦虑和挫败、不被关注时的孤独、做真实选择时的不确定和内疚。记录时保留材料明确表达的内容。"
+      },
+      "emotion_terms": [
+        "评价焦虑",
+        "紧张",
+        "羞耻",
+        "嫉妒",
+        "羡慕",
+        "不安全感",
+        "被忽视时的失落",
+        "被否定时的崩塌感",
+        "获得赞许时的兴奋",
+        "认可消退后的空虚",
+        "与人比较时的焦虑和挫败",
+        "不被关注时的孤独",
+        "做真实选择时的不确定和内疚"
+      ]
+    },
+    {
+      "schema_id": "negativity_pessimism",
+      "schema_domain": "overvigilance_inhibition",
+      "definition_core": "回看处境或计划未来时，倾向持续关注可能的损失和困难。",
+      "core_expectations": [
+        "好事不会持续",
+        "只要有风险事情就会严重出错"
+      ],
+      "trigger_signatures": [
+        "不确定选择、变化、投入或事情发展顺利"
+      ],
+      "self_relevant_appraisals": [
+        "必须担忧才能避免崩塌",
+        "错误后果无法挽回"
+      ],
+      "emotion_body_patterns": [
+        "担忧、紧张、无望、疲惫"
+      ],
+      "coping_patterns": {
+        "surrender": [
+          "持续检查和预测失败"
+        ],
+        "avoidance": [
+          "不投入以避免失望"
+        ],
+        "overcompensation": [
+          "强迫乐观或控制所有风险"
+        ]
+      },
+      "belongs_when": [
+        "跨领域系统性高估坏结果、忽略积极证据并阻止行动或快乐"
+      ],
+      "not_belongs_when": [
+        "现实危机中的风险关注",
+        "中性谨慎和备用计划"
+      ],
+      "objective_stressor_checks": [
+        "是否存在财务、医疗、安全、合同或关系中的真实风险"
+      ],
+      "adjacent_schema_distinctions": [
+        "伤害脆弱性聚焦具体灾难和无法应对"
+      ],
+      "corrective_or_resource_patterns": [
+        "同时评估最坏、最可能、最好结果和可用资源"
+      ],
+      "source_refs": [
+        "https://www.schematherapysociety.org/Schema-Therapy"
+      ],
+      "review_status": "original_editorial",
+      "source_detail": {
+        "title": "消极与悲观",
+        "sha256": "7a57c52e61d7a8c1d120d14b97e1120dd2250f0b6a21b7773bd7be0be6a5eeff",
+        "sections": [
+          {
+            "heading": "PsyMemory 整理说明",
+            "markdown": "回看处境或计划未来时，倾向持续关注可能的损失和困难。 回看时应同时检查现实处境、其他解释和相反事例，再决定这一线索是否贴近原文。"
+          }
+        ]
+      },
+      "emotion_source": {
+        "markdown": "情绪词仅用于整理原文表达。常用词包括 焦虑、担忧、恐惧、无望、沮丧、悲观、紧张、不安全感、犹豫、后悔、对未来的沉重感、对快乐的不信任、害怕放松后的不安、看到风险时的急迫感、长期警觉带来的疲惫和烦躁。记录时保留材料明确表达的内容。"
+      },
+      "emotion_terms": [
+        "焦虑",
+        "担忧",
+        "恐惧",
+        "无望",
+        "沮丧",
+        "悲观",
+        "紧张",
+        "不安全感",
+        "犹豫",
+        "后悔",
+        "对未来的沉重感",
+        "对快乐的不信任",
+        "害怕放松后的不安",
+        "看到风险时的急迫感",
+        "长期警觉带来的疲惫和烦躁"
+      ]
+    },
+    {
+      "schema_id": "emotional_inhibition",
+      "schema_domain": "overvigilance_inhibition",
+      "definition_core": "表达感受时，倾向反复克制自然反应以避免失控或负面评价。",
+      "core_expectations": [
+        "我不能表现得情绪化或脆弱",
+        "感受必须先被证明合理"
+      ],
+      "trigger_signatures": [
+        "需要表达愤怒、脆弱、爱意、快乐或接受安慰"
+      ],
+      "self_relevant_appraisals": [
+        "表达会显得软弱或失控",
+        "理性才安全"
+      ],
+      "emotion_body_patterns": [
+        "麻木、紧绷、尴尬、孤独"
+      ],
+      "coping_patterns": {
+        "surrender": [
+          "只谈事实并压住感受"
+        ],
+        "avoidance": [
+          "回避亲密和情绪话题"
+        ],
+        "overcompensation": [
+          "无边界倾泻并把克制都视为压抑"
+        ]
+      },
+      "belongs_when": [
+        "即使在安全关系中也反复不允许感受或表达，并损害连接"
+      ],
+      "not_belongs_when": [
+        "情绪调节、内向、文化性含蓄或暂缓表达"
+      ],
+      "objective_stressor_checks": [
+        "当前环境表达情绪是否确实不安全"
+      ],
+      "adjacent_schema_distinctions": [
+        "健康冷静知道自己感受并选择表达方式"
+      ],
+      "corrective_or_resource_patterns": [
+        "识别情绪并在安全边界内表达需要"
+      ],
+      "source_refs": [
+        "https://www.schematherapysociety.org/Schema-Therapy"
+      ],
+      "review_status": "original_editorial",
+      "source_detail": {
+        "title": "情感抑制",
+        "sha256": "8785ca5836f269b54163ab0b2057f960b55f893c861673319ff87e5287483bb7",
+        "sections": [
+          {
+            "heading": "PsyMemory 整理说明",
+            "markdown": "表达感受时，倾向反复克制自然反应以避免失控或负面评价。 回看时应同时检查现实处境、其他解释和相反事例，再决定这一线索是否贴近原文。"
+          }
+        ]
+      },
+      "emotion_source": {
+        "markdown": "情绪词仅用于整理原文表达。常用词包括 麻木、空白、紧绷、尴尬、自我监控、害怕失控、表达后的羞耻、与别人有距离感、不知道自己怎么了、长期压抑带来的疲惫、孤独和身体不适。记录时保留材料明确表达的内容。"
+      },
+      "emotion_terms": [
+        "麻木",
+        "空白",
+        "紧绷",
+        "尴尬",
+        "自我监控",
+        "害怕失控",
+        "表达后的羞耻",
+        "与别人有距离感",
+        "不知道自己怎么了",
+        "长期压抑带来的疲惫",
+        "孤独和身体不适"
+      ]
+    },
+    {
+      "schema_id": "unrelenting_standards",
+      "schema_domain": "overvigilance_inhibition",
+      "definition_core": "完成任务时，倾向用持续提高的要求评价自己，难以允许休息。",
+      "core_expectations": [
+        "我必须始终做得极好",
+        "休息和普通表现是不允许的"
+      ],
+      "trigger_signatures": [
+        "任务、评价、错误、低效率、休息或提交不完美版本"
+      ],
+      "self_relevant_appraisals": [
+        "不完美就没有价值",
+        "不逼自己就会失控"
+      ],
+      "emotion_body_patterns": [
+        "压力、急迫、焦虑、不满、倦怠"
+      ],
+      "coping_patterns": {
+        "surrender": [
+          "过度工作和检查"
+        ],
+        "avoidance": [
+          "因达不到标准而拖延"
+        ],
+        "overcompensation": [
+          "反抗一切标准或在放纵与极端自律间摆动"
+        ]
+      },
+      "belongs_when": [
+        "高标准缺乏弹性且反复牺牲健康、关系或完成感"
+      ],
+      "not_belongs_when": [
+        "与任务风险相称的专业严谨",
+        "现实、可调整且完成后有满足感的高标准"
+      ],
+      "objective_stressor_checks": [
+        "领域是否确实要求低错误率和严格规范"
+      ],
+      "adjacent_schema_distinctions": [
+        "失败是我做不到，苛刻标准是我必须做到极高"
+      ],
+      "corrective_or_resource_patterns": [
+        "按任务价值设置现实标准并允许足够好"
+      ],
+      "source_refs": [
+        "https://www.schematherapysociety.org/Schema-Therapy"
+      ],
+      "review_status": "original_editorial",
+      "source_detail": {
+        "title": "苛刻标准",
+        "sha256": "fe55e2d5312b12948c211e49f2032ca6054234097934d98c91853e57567598bf",
+        "sections": [
+          {
+            "heading": "PsyMemory 整理说明",
+            "markdown": "完成任务时，倾向用持续提高的要求评价自己，难以允许休息。 回看时应同时检查现实处境、其他解释和相反事例，再决定这一线索是否贴近原文。"
+          }
+        ]
+      },
+      "emotion_source": {
+        "markdown": "情绪词仅用于整理原文表达。常用词包括 压力、焦虑、紧张、急迫感、烦躁、不满、内疚、羞耻、害怕被批评、害怕落后、对错误的恐惧、完成任务后的空虚、休息时的不安、对自己的失望、对别人表现不佳的愤怒、长期疲惫和倦怠、很少感到满足或自豪。记录时保留材料明确表达的内容。"
+      },
+      "emotion_terms": [
+        "压力",
+        "焦虑",
+        "紧张",
+        "急迫感",
+        "烦躁",
+        "不满",
+        "内疚",
+        "羞耻",
+        "害怕被批评",
+        "害怕落后",
+        "对错误的恐惧",
+        "完成任务后的空虚",
+        "休息时的不安",
+        "对自己的失望",
+        "对别人表现不佳的愤怒",
+        "长期疲惫和倦怠",
+        "很少感到满足或自豪"
+      ]
+    },
+    {
+      "schema_id": "punitiveness",
+      "schema_domain": "overvigilance_inhibition",
+      "definition_core": "面对自己或他人的错误时，倾向认为严厉惩罚是必要的。",
+      "core_expectations": [
+        "犯错就不值得宽容",
+        "只有痛苦才能证明负责"
+      ],
+      "trigger_signatures": [
+        "自己或他人犯错、请求原谅或解释背景"
+      ],
+      "self_relevant_appraisals": [
+        "理解原因就是找借口",
+        "宽容会纵容错误"
+      ],
+      "emotion_body_patterns": [
+        "愤怒、怨恨、羞耻、自我憎恶"
+      ],
+      "coping_patterns": {
+        "surrender": [
+          "羞辱和惩罚自己或他人"
+        ],
+        "avoidance": [
+          "隐藏错误并回避反馈"
+        ],
+        "overcompensation": [
+          "否认责任或抢先惩罚别人"
+        ]
+      },
+      "belongs_when": [
+        "反复把责任等同于制造痛苦并扩大成人格定罪"
+      ],
+      "not_belongs_when": [
+        "要求道歉、修复、边界和与严重度相称的后果"
+      ],
+      "objective_stressor_checks": [
+        "伤害严重度、故意程度、是否持续以及是否已修复"
+      ],
+      "adjacent_schema_distinctions": [
+        "苛刻标准规定必须做到什么，惩罚性规定没做到就要受苦"
+      ],
+      "corrective_or_resource_patterns": [
+        "区分行为与人格，以修复、学习和保护为目标"
+      ],
+      "source_refs": [
+        "https://www.schematherapysociety.org/Schema-Therapy"
+      ],
+      "review_status": "original_editorial",
+      "source_detail": {
+        "title": "惩罚",
+        "sha256": "faf1c88eb4fa20faa222ac520aad2352e5662e891a0e57784cab66c464620e8c",
+        "sections": [
+          {
+            "heading": "PsyMemory 整理说明",
+            "markdown": "面对自己或他人的错误时，倾向认为严厉惩罚是必要的。 回看时应同时检查现实处境、其他解释和相反事例，再决定这一线索是否贴近原文。"
+          }
+        ]
+      },
+      "emotion_source": {
+        "markdown": "情绪词仅用于整理原文表达。常用词包括 愤怒、怨恨、厌恶、不耐烦、道德愤慨、羞耻、内疚、对自己的憎恶、对别人失望、无法释怀、受伤后的报复冲动、害怕失去控制和规则、对宽容的怀疑、长期自我攻击带来的绝望和疲惫。记录时保留材料明确表达的内容。"
+      },
+      "emotion_terms": [
+        "愤怒",
+        "怨恨",
+        "厌恶",
+        "不耐烦",
+        "道德愤慨",
+        "羞耻",
+        "内疚",
+        "对自己的憎恶",
+        "对别人失望",
+        "无法释怀",
+        "受伤后的报复冲动",
+        "害怕失去控制和规则",
+        "对宽容的怀疑",
+        "长期自我攻击带来的绝望和疲惫"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+:root {
+  --workbench-viewport-width: 100vw;
+  --workbench-overlay-width: min(680px, calc(var(--workbench-viewport-width) - 56px), calc(100vw - 12px));
+}
+
+dialog.wb-dialog,
+dialog#image-dialog,
+#detail-drawer,
+.modal.wb-overlay {
+  box-sizing: border-box;
+  width: var(--workbench-overlay-width);
+  max-width: none;
+}
+
+button[data-overlay-close] {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #b9c7d2;
+  cursor: pointer;
+}
+
+button[data-overlay-close]::before {
+  content: "";
+  width: 20px;
+  height: 20px;
+  background: currentColor;
+  mask: url("./material-icons/close.png") center / contain no-repeat;
+}
+
+button[data-overlay-close]:hover {
+  background: #8094a629;
+  color: #f0f4fa;
+}
+
+button[data-overlay-close]:focus-visible {
+  outline: 2px solid #a8c0d1;
+  outline-offset: 2px;
+}

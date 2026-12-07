@@ -1,0 +1,9 @@
+- insert:
+    - id: psy-memory-dsh-workbench
+      name: psy-memory-dsh-workbench
+      config:
+        root: !!js dshHomePath('psy-memory/workbench-runtime')
+        runtimeDir: !!js process.env.PSYMEMORY_DSH_RUNTIME_DIR || ''
+        projectRoot: !!js process.env.PSYMEMORY_DSH_PROJECT_ROOT || ''
+        pythonCommand: !!js process.env.PSYMEMORY_PYTHON || 'python'
+        startupTimeoutMs: 15000

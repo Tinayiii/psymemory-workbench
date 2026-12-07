@@ -1,0 +1,22 @@
+[
+  {
+    "title": "黄仁勋与两位伙伴创立 NVIDIA",
+    "date": "1993-04-05",
+    "content": "公开人物资料演示。1993 年 4 月 5 日，黄仁勋与 Chris Malachowsky、Curtis Priem 共同创立 NVIDIA，创业方向是面向游戏与多媒体的三维图形技术。来源：https://www.nvidia.com/en-us/about-nvidia/corporate-timeline/"
+  },
+  {
+    "title": "NVIDIA 将 GPU 计算带向科研",
+    "date": "2006",
+    "content": "公开人物资料演示。NVIDIA 官方年表把 CUDA 架构的推出列在 2006 年。这一架构让科研与科学计算可以使用 GPU 的并行计算能力。这是黄仁勋所创立公司的技术发展事件，材料没有记录他的个人情绪。来源：https://www.nvidia.com/en-us/about-nvidia/corporate-timeline/"
+  },
+  {
+    "title": "NVIDIA 发布 DGX-1",
+    "date": "2016-04-05",
+    "content": "公开人物资料演示。NVIDIA 在 2016 年 4 月 5 日发布面向深度学习的 DGX-1 系统。黄仁勋在发布稿中介绍该产品。产品整合 GPU、深度学习软件和开发工具。来源：https://nvidianews.nvidia.com/news/nvidia-launches-world-s-first-deep-learning-supercomputer"
+  },
+  {
+    "title": "黄仁勋入选斯坦福工程英雄",
+    "date": "2018",
+    "content": "公开人物资料演示。斯坦福大学工程学院在 2018 年的工程英雄人物页面介绍黄仁勋，回顾他的硕士学习与创立 NVIDIA 的经历。材料的时间精度为年。来源：https://engineering.stanford.edu/about/history/heroes/2018-heroes/jensen-huang"
+  }
+]
