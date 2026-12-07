@@ -113,6 +113,12 @@ def export_source(source, revision, output, repository):
                 "source_sha256": hashlib.sha256(originals[source_name]).hexdigest()}
 
     package.pop("private", None)
+    registration = b"ctx.desktopWorkbenches.register({"
+    client = files["lib/client.js"]
+    if client.count(registration) != 1:
+        raise ValueError("Expected one workbench registration for the public repository identity.")
+    files["lib/client.js"] = client.replace(
+        registration, registration + b"\n        repository: " + json.dumps(repository).encode("utf-8") + b",", 1)
     if PLUGIN + "release/PUBLIC-README.md" in originals:
         files["README.md"] = originals[PLUGIN + "release/PUBLIC-README.md"]
         fingerprints["README.md"] = {
