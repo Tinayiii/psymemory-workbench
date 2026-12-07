@@ -586,9 +586,9 @@
       body+=section('事件文字',`<div class="event-text">${node.text.split('\n\n').map(text=>`<p>${esc(text)}</p>`).join('')}</div>`);
       body+=`<button class="drawer-action" type="button" data-open-source="${esc(node.id)}">查看来源</button>`;
       const experiences=node.children.map(id=>byId.get(id)).filter(child=>['emotion','body','thought','behavior'].includes(child.kind));
-      body+=section('当时的体验',experiences.map(child=>`<p class="value-row"><small>${esc(child.typeName)}</small>${esc(child.value)}</p>`).join(''));
+      if(experiences.length)body+=section('当时的体验',experiences.map(child=>`<p class="value-row"><small>${esc(child.typeName)}</small>${esc(child.value)}</p>`).join(''));
       body+=section('事件周围的要素',nodeList(node.children.filter(id=>!['emotion','body','thought','behavior','attachment'].includes(byId.get(id).kind))));
-      body+=section('图片','<div class="photo-strip" id="drawer-photos"></div><p class="reference-note">参考图中的展示图片，不是这段虚构事件的真实附件。</p>');
+      if(!window.dshLiveWorkbench)body+=section('图片','<div class="photo-strip" id="drawer-photos"></div><p class="reference-note">参考图中的展示图片，不是这段虚构事件的真实附件。</p>');
       body+=linkedMemorySections(node.memoryIds,{count:true});
       body+=section(`关联事件 · ${node.relatedIds.length}`,nodeList(node.relatedIds));
       if(node.reviewRelatedIds?.length)body+=section(`证据待核对 · ${node.reviewRelatedIds.length}`,nodeList(node.reviewRelatedIds));
