@@ -136,12 +136,67 @@
     return best;
   }
 
+  // In a dense component, graph distance gives each shared event a place between
+  // the memories it supports. A radial seed alone puts most such events in the middle.
+  function arrangeSharedCluster(component, points) {
+    const graph = new Map();
+    for (const anchor of component.items) {
+      const events = [...anchor.privateEvents, ...anchor.sharedEvents];
+      graph.set(anchor.id, events.map(event => event.id));
+      for (const event of events) {
+        if (!graph.has(event.id)) graph.set(event.id, []);
+        graph.get(event.id).push(anchor.id);
+      }
+    }
+    const ids = [...graph.keys()];
+    if (ids.length > 60) return; // Filtered group views can exceed the overview sampling budget.
+    const paths = ids.map(id => {
+      const hops = new Map([[id, 0]]), queue = [id];
+      for (let i = 0; i < queue.length; i++) {
+        for (const next of graph.get(queue[i])) {
+          if (hops.has(next)) continue;
+          hops.set(next, hops.get(queue[i]) + 1);
+          queue.push(next);
+        }
+      }
+      return ids.map(other => hops.get(other));
+    });
+    const {center, radius} = component;
+    let layout = ids.map(id => {
+      const point = points.get(id);
+      return {x: (point.x - center.x) / radius, y: (point.y - center.y) / radius};
+    });
+    // Fit Euclidean distances to the hop counts. Run only on a layout change,
+    // on the bounded overview sample. Hover and animation never move the anchors.
+    for (let pass = 0; pass < 48; pass++) {
+      layout = layout.map((p, i) => {
+        let x = 0, y = 0, total = 0;
+        layout.forEach((q, j) => {
+          if (i === j) return;
+          const hops = paths[i][j], weight = 1 / (hops * hops);
+          const ratio = hops / (distance(p, q) || .001);
+          x += weight * (q.x + (p.x - q.x) * ratio);
+          y += weight * (q.y + (p.y - q.y) * ratio);
+          total += weight;
+        });
+        return {x: x / total, y: y / total};
+      });
+    }
+    const xs = layout.map(p => p.x), ys = layout.map(p => p.y);
+    const left = Math.min(...xs), right = Math.max(...xs), top = Math.min(...ys), bottom = Math.max(...ys);
+    const scale = 2 * radius / Math.max(right - left, bottom - top, .001);
+    ids.forEach((id, i) => points.set(id, {
+      x: center.x + (layout[i].x - (left + right) / 2) * scale,
+      y: center.y + (layout[i].y - (top + bottom) / 2) * scale,
+    }));
+  }
+
   function spaceCompactNodes(points, width, height, fixedId) {
     if (points.size < 2) return;
     const inset = Math.min(16, width / 4, height / 4);
     const area = (width - 2 * inset) * (height - 2 * inset);
-    const gapLimit = Math.min(37, Math.sqrt(area / points.size) * .7);
-    const baseGap = Math.min(29, gapLimit);
+    const gapLimit = Math.min(fixedId ? 37 : 46, Math.sqrt(area / points.size) * .7);
+    const baseGap = Math.min(fixedId ? 29 : 36, gapLimit);
     const centers = [...points.values()];
     const items = [...points].map(([id, point]) => ({
       point,
@@ -218,7 +273,10 @@
       components.push(component);
     }
     const margin = Math.min(12, width / 6, height / 6);
-    const frame = {x: margin, y: margin, width: width - 2 * margin, height: height - 2 * margin};
+    // Pack the clusters in an aspect-corrected space, then unfold them into
+    // the canvas. A large connected component can use a wide window's side space.
+    const stretch = compact ? Math.max(.8, Math.min(1.7, Math.sqrt(width / height))) : 1;
+    const frame = {x: margin / stretch, y: margin, width: (width - 2 * margin) / stretch, height: height - 2 * margin};
     scatter(components, frame);
     for (const component of components) {
       let box = frame;
@@ -253,7 +311,13 @@
       points.delete(event.id);
       points.set(event.id, sharedPosition(event, points));
     }
-    if (compact) spaceCompactNodes(points, width, height);
+    if (compact) {
+      for (const component of components) {
+        if (component.items.length >= 4) arrangeSharedCluster(component, points);
+      }
+      for (const point of points.values()) point.x *= stretch;
+      spaceCompactNodes(points, width, height);
+    }
     return points;
   }
 

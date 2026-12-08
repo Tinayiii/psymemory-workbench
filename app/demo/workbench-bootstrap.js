@@ -100,10 +100,10 @@
     await load('./workbench-discovery.js');
     if(live){
       await load('./graph-local-projection.js');
-      await load('./graph-viewport-layout.js?v=graph-glow-2');
+      await load('./graph-viewport-layout.js?v=graph-constellation-3');
     }
     if(live)await load('./dsh-task-history.js');
-    for(const file of ['network-reference-motion.js','network-reference-interactive.js?v=graph-label-layout-2','memory-people-review.js','memory-workbench.js?v=project-intro-1'])await load('./'+file);
+    for(const file of ['network-reference-motion.js','network-reference-interactive.js?v=graph-constellation-3','memory-people-review.js','memory-workbench.js?v=project-intro-1'])await load('./'+file);
     const names=window.workbenchFieldNames;
     if(names?.F003)document.querySelector('#tab-graph').textContent=names.F003;
     document.querySelector('.wordmark').href=live?'?dataset=live&view=discovery':real?'?dataset=real&view=discovery':'?view=discovery';

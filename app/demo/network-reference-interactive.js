@@ -70,15 +70,16 @@
     const gradient=el('radialGradient',{id:`halo-${kind}`});
     gradient.append(el('stop',{offset:'0%','stop-color':color,'stop-opacity':.78}),el('stop',{offset:'32%','stop-color':color,'stop-opacity':.38}),el('stop',{offset:'66%','stop-color':color,'stop-opacity':.09}),el('stop',{offset:'100%','stop-color':color,'stop-opacity':0}));
     $('#graph-defs').append(gradient);
+    const pearl=el('radialGradient',{id:'pearl-'+kind,cx:'39%',cy:'34%',r:'80%'});
+    const halo=el('radialGradient',{id:'soft-halo-'+kind});
+    for(const [offset,mix] of [['0%',76],['55%',41],['100%',8]]){
+      pearl.append(el('stop',{offset,'stop-color':`color-mix(in srgb, #f8f7f3 ${mix}%, ${color})`}));
+    }
+    for(const [offset,tint,opacity] of [['0%','#f4f2ee',.82],['34%','#ebeae6',.4],['61%',color,.2],['100%',color,0]]){
+      halo.append(el('stop',{offset,'stop-color':tint,'stop-opacity':opacity}));
+    }
+    $('#graph-defs').append(pearl,halo);
   });
-  const whiteHalo=el('radialGradient',{id:'compact-white-halo'});
-  whiteHalo.append(
-    el('stop',{offset:'0%','stop-color':'#f1f1ec','stop-opacity':.84}),
-    el('stop',{offset:'36%','stop-color':'#f1f1ec','stop-opacity':.39}),
-    el('stop',{offset:'65%','stop-color':'#f1f1ec','stop-opacity':.08}),
-    el('stop',{offset:'100%','stop-color':'#f1f1ec','stop-opacity':0}),
-  );
-  $('#graph-defs').append(whiteHalo);
   const surface=el('radialGradient',{id:'sphere-surface',cx:'43%',cy:'40%',r:'88%',fx:'40%',fy:'37%'});
   [['0%','#ffffff'],['32%','#f5f6f7'],['70%','#e9edf0'],['100%','#cdd4db']].forEach(([offset,color])=>surface.append(el('stop',{offset,'stop-color':color})));
   const gleam=el('radialGradient',{id:'sphere-gleam'});
@@ -96,9 +97,9 @@
     const group=el('g',{class:'graph-node','data-node':node.id,'data-level':node.level,'data-kind':node.kind,'data-status':node.status});
     if(node.graphTier)group.dataset.tier=node.graphTier;
     if(compactScene)group.style.setProperty('--node-color',node.color);
-    const halo=el('circle',{class:'graph-halo',cx:node.x,cy:node.y,fill:compactScene?'url(#compact-white-halo)':`url(#halo-${node.kind})`});
+    const halo=el('circle',{class:'graph-halo',cx:node.x,cy:node.y,fill:`url(#${compactScene?'soft-halo':'halo'}-${node.kind})`});
     const material=el('g',{class:'sphere-surface',opacity:.8});
-    const body=el('circle',{cx:node.x,cy:node.y,r:node.radius,fill:'url(#sphere-surface)'});
+    const body=el('circle',{cx:node.x,cy:node.y,r:node.radius,fill:compactScene?`url(#pearl-${node.kind})`:'url(#sphere-surface)'});
     const glint=el('ellipse',{cx:node.x-node.radius*.27,cy:node.y-node.radius*.32,rx:node.radius*.37,ry:node.radius*.22,fill:'url(#sphere-gleam)'}),rim=el('circle',{class:'sphere-edge',cx:node.x,cy:node.y,r:node.radius});
     material.append(body,glint,rim);
     const ring=el('circle',{class:'status-ring',cx:node.x,cy:node.y,stroke:node.color});
@@ -194,7 +195,7 @@
     const positions=target?liveLayout.focus(candidates,target.id,width,height,compactScene):
       liveLayout.overview(candidates,width,height,catalog.evidenceByEvent,compactScene);
     const scale=Math.hypot(matrix.a,matrix.b);
-    const tierRadius=compactScene?[0,clamp(width/135,7,9),4,2.7,2.5]:[0,clamp(width/64,13,19),7,4,2.8];
+    const tierRadius=compactScene?[0,clamp(width/110,8,11),4,2.7,2.5]:[0,clamp(width/64,13,19),7,4,2.8];
     const spread=scale*(target?.level==='event'?eventZoom:1.24);
     const arranged=candidates.map(node=>{
       const point=positions.get(node.id);
@@ -219,9 +220,17 @@
     // changing styles used to force repeated style/layout work in this loop.
     const viewport=graphViewport();
     const {matrix,bounds,drawerLeft}=viewport;
-    const context=activeContext(),depth=layer(),scale=Math.hypot(matrix.a,matrix.b),combined=scale*camera.k;
+    let context=activeContext();
+    const depth=layer(),scale=Math.hypot(matrix.a,matrix.b),combined=scale*camera.k;
     const eventFocus=focusedEvent();
     const peek=liveLayout&&!selected&&hovered;
+    if(peek){
+      context=new Set([peek.id]);
+      for(const edge of edges){
+        if(edge.a===peek.id)context.add(edge.b);
+        if(edge.b===peek.id)context.add(edge.a);
+      }
+    }
     const cameraTransform=`translate(${camera.x.toFixed(3)} ${camera.y.toFixed(3)}) scale(${camera.k.toFixed(4)})`;
     [world,motionLinks,motionGraphics].forEach(group=>attr(group,'transform',cameraTransform));
     stage.dataset.depth=depth;stage.dataset.selectedNode=selected?.id || '';
@@ -373,23 +382,24 @@
   const boxesOverlap=(a,b,gapX=0,gapY=gapX)=>a.x<b.x+b.width+gapX&&
     a.x+a.width+gapX>b.x&&a.y<b.y+b.height+gapY&&a.y+a.height+gapY>b.y;
   const segmentBounds=(a,b)=>({x:Math.min(a.x,b.x),y:Math.min(a.y,b.y),width:Math.abs(a.x-b.x),height:Math.abs(a.y-b.y)});
-  function crossesNode(a,b,body){
+  function distanceToSegment(a,b,point){
     const dx=b.x-a.x,dy=b.y-a.y;
-    const t=clamp(((body.x-a.x)*dx+(body.y-a.y)*dy)/(dx*dx+dy*dy),0,1);
-    return Math.hypot(body.x-a.x-t*dx,body.y-a.y-t*dy)<body.r;
+    const t=clamp(((point.x-a.x)*dx+(point.y-a.y)*dy)/(dx*dx+dy*dy||1),0,1);
+    return Math.hypot(point.x-a.x-t*dx,point.y-a.y-t*dy);
   }
+  const crossesNode=(a,b,body)=>distanceToSegment(a,b,body)<body.r;
   function paintLiveLabels(context,combined,{matrix,inverse,content}){
     const {left,top,width,height}=content;
     const right=left+width,bottom=top+height;
     const onScreen=nodes.filter(node=>visible.has(node.id));
     const representative=new Set(),kinds=new Set(),points=new Map();
     const occupied=[],bodies=[],guideBounds=[];
-    const peek=compactScene&&!selected&&hovered;
+    const peek=!selected&&visible.has(hovered?.id)?hovered:null;
     let longTermCount=0;
     for(const node of onScreen){
       const point=screenPoint(node,true,matrix),r=size(node)*combined;
       points.set(node.id,{point,r});
-      bodies.push({id:node.id,x:point.x,y:point.y,r:r+4});
+      if(!peek||context.has(node.id))bodies.push({id:node.id,x:point.x,y:point.y,r:r+4});
       if(node.graphTier===1){
         longTermCount++;
         if(!kinds.has(node.kind)){representative.add(node.id);kinds.add(node.kind);}
@@ -397,7 +407,7 @@
     }
     // An overview reads as a constellation. Save a few captions for each kind of event
     // and give them more room at higher zoom or when fewer long-term memories are visible.
-    const captionBudget=Math.round((compactScene?clamp(Math.round(width*height/68000),6,12):
+    const captionBudget=Math.round((compactScene?clamp(Math.round(width*height/51500),6,14):
       clamp(Math.round(width*height/100000),4,14))*Math.min(camera.k,compactScene?2.2:3));
     let remaining=compactScene&&!selected?captionBudget:Infinity;
     let longTermSlots=compactScene&&!selected&&!peek?Math.max(3,captionBudget-3):Infinity;
@@ -423,7 +433,28 @@
     };
     const next=new Set();
     let guidesLeft=width>=700?2:1;
-    onScreen.sort((a,b)=>priority(b)-priority(a)).forEach(node=>{
+    let ordered=onScreen.sort((a,b)=>priority(b)-priority(a));
+    if(compactScene&&!selected&&!peek){
+      // Distribute primary captions across the visible map and memory types.
+      // Ranking by the first record of each type alone leaves whole clusters anonymous.
+      const pool=ordered.filter(node=>node.graphTier===1),primary=[],covered=new Set(),clearance=new Map();
+      while(pool.length){
+        let best=0,bestScore=-Infinity;
+        pool.forEach((node,i)=>{
+          const score=(covered.has(node.kind)?0:width)+(clearance.get(node.id)??width)+Math.min(12,node.events?.length||0)*2;
+          if(score>bestScore){best=i;bestScore=score;}
+        });
+        const [node]=pool.splice(best,1);
+        primary.push(node);covered.add(node.kind);
+        const p=points.get(node.id).point;
+        for(const other of pool){
+          const q=points.get(other.id).point;
+          clearance.set(other.id,Math.min(clearance.get(other.id)??width,Math.hypot(p.x-q.x,p.y-q.y)));
+        }
+      }
+      ordered=[...primary,...ordered.filter(node=>node.graphTier!==1)];
+    }
+    ordered.forEach(node=>{
       const {point,r}=points.get(node.id);
       if(point.x<left-10||point.x>right+10||point.y<top-14||point.y>bottom+14)return;
       if((selected||peek)&&!context?.has(node.id))return;
@@ -434,14 +465,14 @@
       const fontSize=node.id===focusTarget()?.id?14:node.graphTier===1?(compactScene?12:14):node.graphTier===3?11:12;
       const weight=node.graphTier===1?500:400;
       const font=weight+' '+fontSize+'px '+fontFamily;
-      const limit=Math.min(node.graphTier===1?(compactScene?154:220):180,width*.37);
+      const limit=Math.min(node.graphTier===1?(compactScene?180:220):peek?216:180,width*.48);
       const title=String(graphTitle(node)||'').replace(/\s+/g,' ').trim();
       const supplied=String(node.raw?.short_title||node.shortTitle||'').trim();
       const variants=[...new Set([title,supplied,fitLabel(title,font,limit)].filter(Boolean))]
         .map(value=>({value,w:measureLabel(value,font)})).filter(({w})=>w<=limit);
       const smaller=[fitLabel(title,font,limit*.62),node.graphTier===4?node.title:''].filter(Boolean);
-      const previous=labelAnchors.get(node.id);
-      const anchors=node.graphTier===1||node.id===selected?.id||node.id===hovered?.id?[0,2,1,3,4,5,6,7]:[0,2,1,3];
+      const previous=peek?(point.x<points.get(peek.id).point.x?2:0):labelAnchors.get(node.id);
+      const anchors=peek||node.graphTier===1||node.id===selected?.id||node.id===hovered?.id?[0,2,1,3,4,5,6,7]:[0,2,1,3];
       const order=anchors.includes(previous)?[previous,...anchors.filter(i=>i!==previous)]:anchors;
       const h=fontSize+6;
       function placeNear({value,w}){
@@ -489,7 +520,7 @@
       if(!placement)return;
       const {value,box,index,guide,segments}=placement;
       occupied.push(box);next.add(node.id);
-      if(index!==undefined)labelAnchors.set(node.id,index);
+      if(index!==undefined&&!peek)labelAnchors.set(node.id,index);
       remaining--;
       if(node.graphTier===1)longTermSlots--;
       if(limited){slots[node.graphTier]--;eventCaptions.push(point);}
@@ -536,9 +567,9 @@
       // of per-node CSS filter surfaces on every animation frame.
       const primary=node.graphTier===1;
       const emphasized=compactScene&&graphic.group.dataset.emphasized==='true';
-      const brightness=compactScene?(emphasized?.92:primary?.78:.66):.8;
-      const haloRadius=compactScene?(emphasized?2.75:primary?2.5:2.3):['l2','l3'].includes(node.level)?3.3:node.level==='event'?3.8:4;
-      const haloOpacity=compactScene?(emphasized?.64:primary?.47:.28):['l2','l3'].includes(node.level)?.7:node.level==='event'?.62:.66;
+      const brightness=compactScene?(emphasized?.96:primary?.9:.78):.8;
+      const haloRadius=compactScene?(emphasized?3.5:primary?3.3:2.6):['l2','l3'].includes(node.level)?3.3:node.level==='event'?3.8:4;
+      const haloOpacity=compactScene?(emphasized?.72:primary?.66:.36):['l2','l3'].includes(node.level)?.7:node.level==='event'?.62:.66;
       style(graphic.material,'opacity',(brightness*state.brightness).toFixed(4));
       attr(graphic.halo,'r',Math.min(node.radius*haloRadius*state.glowScale,haloLimits.get(node.id)??Infinity));
       style(graphic.halo,'opacity',(haloOpacity*state.glow).toFixed(4));
@@ -558,8 +589,7 @@
     if(seconds>=1/30){
       renderMotion(seconds);lastFrameTime=now;
       if(canvasPointer&&!pointers.size&&!keyboardNode&&!$('#image-dialog').open){
-        const node=pick(viewPoint(canvasPointer));
-        if(node?.id!==hovered?.id)setHovered(node,node?canvasPointer:null);
+        hoverAt(viewPoint(canvasPointer),canvasPointer,true);
       }
     }
     animationFrame=requestAnimationFrame(animate);
@@ -618,11 +648,32 @@
   }
   function setRoving(node) {if(!node)return;hits.get(roving)?.setAttribute('tabindex','-1');roving=node.id;hits.get(roving)?.setAttribute('tabindex','0');}
   function hideTooltip(){tooltip.hidden=true;}
+  function hoverAt(view,pointer,animation=false){
+    const node=pick(view);
+    if(animation&&node?.id===hovered?.id)return;
+    if(liveLayout&&!selected&&hovered&&node?.id!==hovered.id){
+      // Following an illuminated evidence line keeps the route visible.
+      // Clicks still hit nodes only, and reaching a new star reads that star.
+      const point={x:(view.x-camera.x)/camera.k,y:(view.y-camera.y)/camera.k};
+      const start=positionFor(hovered);
+      let closest=5/(screenScale()*camera.k),endpoint=null;
+      for(const edge of visibleEdges){
+        if(edge.a!==hovered.id&&edge.b!==hovered.id)continue;
+        const id=edge.a===hovered.id?edge.b:edge.a;
+        const gap=distanceToSegment(start,positionFor(drawnById.get(id)),point);
+        if(gap<closest){closest=gap;endpoint=id;}
+      }
+      if(endpoint&&node?.id!==endpoint){
+        hideTooltip();svg.classList.remove('is-over-node');return;
+      }
+    }
+    setHovered(node,node?pointer:null);
+  }
   function setHovered(node,position=null) {
     const changed=node?.id!==hovered?.id;
     if(changed){if(hovered)hits.get(hovered.id)?.removeAttribute('aria-describedby');hovered=node;paint();}
     svg.classList.toggle('is-over-node',!!node);
-    if(node&&position&&hits.has(node.id)){hits.get(node.id).setAttribute('aria-describedby','node-tooltip');showTooltip(node,position);}
+    if(node&&position&&hits.has(node.id)&&(changed||tooltip.hidden||!liveLayout)){hits.get(node.id).setAttribute('aria-describedby','node-tooltip');showTooltip(node,position);}
     else if(!node)hideTooltip();
   }
   function showTooltip(node,position) {
@@ -635,12 +686,41 @@
       title.textContent=graphTitle(node);tooltip.append(title);
     }
     tooltip.hidden=false;
-    const rect=stage.getBoundingClientRect(),x=position.clientX??position.x,y=position.clientY??position.y;
+    const rect=stage.getBoundingClientRect();
+    const anchor=liveLayout?screenPoint(drawnById.get(node.id)):position;
+    const x=anchor.clientX??anchor.x,y=anchor.clientY??anchor.y;
     const bounds=liveLayout?graphViewport().bounds:rect;
     if(liveLayout)tooltip.style.maxWidth=Math.max(40,Math.min(280,bounds.right-rect.left-16))+'px';
-    const offset=compactScene&&x<(bounds.left+bounds.right)/2?-tooltip.offsetWidth-16:14;
-    tooltip.style.left=clamp(x-rect.left+offset,8,Math.max(8,bounds.right-rect.left-tooltip.offsetWidth-8))+'px';
-    tooltip.style.top=clamp(y-rect.top+14,8,Math.max(8,bounds.bottom-rect.top-tooltip.offsetHeight-8))+'px';
+    const width=tooltip.offsetWidth,height=tooltip.offsetHeight;
+    const boxAt=(sx,sy)=>({
+      x:clamp(x+(sx>0?16:-width-16),bounds.left+8,Math.max(bounds.left+8,bounds.right-width-8)),
+      y:clamp(y+(sy>0?14:-height-14),bounds.top+8,Math.max(bounds.top+8,bounds.bottom-height-8)),width,height,
+    });
+    let box=boxAt(1,1);
+    if(liveLayout){
+      const obstacles=[...shownLabels].map(id=>labels.get(id).getBoundingClientRect());
+      const matrix=svg.getScreenCTM();
+      const neighbors=new Set();
+      for(const edge of visibleEdges){
+        if(edge.a===node.id)neighbors.add(edge.b);
+        if(edge.b===node.id)neighbors.add(edge.a);
+      }
+      for(const id of neighbors){
+        const p=screenPoint(drawnById.get(id),false,matrix);
+        obstacles.push({x:p.x-8,y:p.y-8,width:16,height:16});
+        const step=Math.min(1,40/(Math.hypot(p.x-x,p.y-y)||1));
+        obstacles.push({x:x+(p.x-x)*step-2,y:y+(p.y-y)*step-2,width:4,height:4});
+      }
+      const cost=b=>obstacles.filter(o=>boxesOverlap(b,o,3)).length;
+      const candidates=[box,boxAt(-1,1),boxAt(1,-1),boxAt(-1,-1)];
+      const centerX=clamp(x-width/2,bounds.left+8,Math.max(bounds.left+8,bounds.right-width-8));
+      for(const above of [true,false]){
+        candidates.push({x:centerX,y:clamp(y+(above?-height-40:40),bounds.top+8,Math.max(bounds.top+8,bounds.bottom-height-8)),width,height});
+      }
+      box=candidates.sort((a,b)=>cost(a)-cost(b))[0];
+    }
+    tooltip.style.left=(box.x-rect.left)+'px';
+    tooltip.style.top=(box.y-rect.top)+'px';
   }
   function photoSVG(node) {
     const image=el('svg',{viewBox:node.crop.join(' '),preserveAspectRatio:'xMidYMid slice',role:'img','aria-label':'参考图中的展示缩略图'});
@@ -765,7 +845,7 @@
   svg.addEventListener('pointermove',event=>{
     const point=viewPoint(event);lastPoint=point;
     canvasPointer=event.pointerType==='touch'?null:{clientX:event.clientX,clientY:event.clientY};
-    if(!pointers.has(event.pointerId)){if(pointers.size)return;keyboardNode=null;setHovered(pick(point),event);return;}
+    if(!pointers.has(event.pointerId)){if(pointers.size)return;keyboardNode=null;hoverAt(point,event);return;}
     pointers.set(event.pointerId,point);
     if(pointers.size===2&&pinch){const [a,b]=[...pointers.values()],mid={x:(a.x+b.x)/2,y:(a.y+b.y)/2},k=clamp(pinch.k*Math.hypot(a.x-b.x,a.y-b.y)/pinch.distance,MIN_ZOOM,MAX_ZOOM);setCamera({k,x:mid.x-pinch.anchor.x*k,y:mid.y-pinch.anchor.y*k});}
     else if(gesture){const dx=point.x-gesture.point.x,dy=point.y-gesture.point.y;if(Math.hypot(dx,dy)*screenScale()>5)moved=true;if(moved)setCamera({...gesture.camera,x:gesture.camera.x+dx,y:gesture.camera.y+dy});}

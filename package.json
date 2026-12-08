@@ -1,6 +1,6 @@
 {
   "name": "psy-memory-dsh-workbench",
-  "version": "0.3.9",
+  "version": "0.3.10",
   "description": "在 DSH 中导入、整理、查找和修正个人记忆的本地工作台。",
   "type": "module",
   "repository": {

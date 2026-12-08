@@ -345,13 +345,10 @@ html.archive-modal-active,body.archive-modal-active{overflow:hidden!important}
 .graph-density .graph-label[data-tier="2"] { fill: var(--wb-graph-label-evidence); }
 .graph-density .graph-label[data-tier="3"] { fill: var(--wb-graph-label-event); }
 .graph-density .graph-node[data-tier="3"] .status-ring { stroke-opacity: .42; }
-.graph-density[data-compact="true"] .graph-node .sphere-surface > circle:first-child {
-  fill: color-mix(in srgb, var(--node-color) 76%, #f1f1ec);
-}
 .graph-density[data-compact="true"] .graph-node .sphere-edge {
   stroke: var(--node-color);
   stroke-width: 1;
-  stroke-opacity: .66;
+  stroke-opacity: .34;
 }
 .graph-density[data-compact="true"] .graph-node[data-emphasized="true"] .sphere-surface > circle:first-child {
   fill: url(#sphere-surface);
