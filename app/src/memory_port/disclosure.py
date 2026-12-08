@@ -9,7 +9,9 @@ import secrets
 from threading import RLock
 import time
 
-from ..eligibility import EligibilityPurpose, evaluate
+from ..eligibility import (
+    EligibilityPurpose, evaluate, independent_resource_source_ids, required_memory_dependencies,
+)
 from ..enums import (
     DialogueInsightStatus,
     InsightPayloadKind,
@@ -248,8 +250,7 @@ class DisclosurePolicy:
                 if len(archives) != 1:
                     raise PortDenied()
                 dependencies.add(archives[0].id)
-        for field in ("source_event_ids", "evidence_event_ids", "source_answer_ids"):
-            dependencies.update(getattr(node, field, ()))
+        dependencies.update(required_memory_dependencies(node, self.repository.get_memory))
         for dependency in dependencies:
             self.eligible(
                 dependency,
@@ -443,6 +444,21 @@ class DisclosurePolicy:
                 isinstance(node, DialogueInsight)
                 and node.metadata.get('evidence_status') == 'missing_event_evidence'):
             projected['evidence_status'] = 'missing_event_evidence'
+        if independent_resource_source_ids(node, self.repository.get_memory):
+            current_events = []
+            evidence_policy = DisclosurePolicy(self.repository, self.authorization, self.user_id,
+                                               record_versions=False)
+            for identity in node.evidence_event_ids:
+                try:
+                    evidence_policy.eligible(identity, provenance=True)
+                except PortDenied:
+                    continue
+                current_events.append(identity)
+            projected['evidence_current'] = bool(current_events) and len(current_events) == len(node.evidence_event_ids)
+            if not current_events:
+                projected['evidence_status'] = 'missing_event_evidence'
+            elif len(current_events) < len(node.evidence_event_ids):
+                projected['evidence_status'] = 'partial_event_evidence'
         if isinstance(node, EventMemory) and candidate.projection != 'person_mentions':
             projected['participant_identity_scope'] = 'event_scoped' if grants.get('people') else 'masked'
         from ..dsh_publication import memory_action

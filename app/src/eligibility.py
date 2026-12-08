@@ -430,6 +430,8 @@ def _evaluate_resource(
         return _result(purpose, False, "lifecycle_not_current")
     if node.verification_status not in REVIEWED_VERIFICATION_STATUSES:
         return _result(purpose, False, "unconfirmed")
+    if independent_resource_source_ids(node, get_memory):
+        return _result(purpose, True)
     return _evaluate_evidence(
         node.user_id,
         _node_evidence_ids(node),
@@ -560,6 +562,40 @@ def _evaluate_profile(
     # otherwise harmless container look like an invalid source ID.
     del get_memory
     return _result(purpose, True)
+
+
+def independent_resource_source_ids(node: Any, get_memory: Callable[[str], Any] | None) -> tuple[str, ...]:
+    """A bare user statement has its own source; related usage is not its basis.
+
+    Effect and usage-condition claims still depend on event evidence. Origin
+    alone cannot turn those claims, or a model-inferred resource, independent.
+    """
+    if (not isinstance(node, ResourceMemory) or node.origin != MemoryOrigin.EXPLICIT_USER
+            or node.verification_status not in REVIEWED_VERIFICATION_STATUSES
+            or not node.source_archive_versions or not callable(get_memory)):
+        return ()
+    if any((node.helps_with_emotion, node.helps_with_condition, node.usage_condition_details,
+            node.effective_when, node.ineffective_when, node.effect,
+            node.perceived_effectiveness is not None)):
+        return ()
+    from .source_archive import source_archive_text
+    from .source_extraction_versions import source_input_fingerprint
+
+    for identity, version in node.source_archive_versions.items():
+        source = get_memory(identity)
+        if (not is_source_archive(source) or source.user_id != node.user_id
+                or source_input_fingerprint(source) != version
+                or node.name not in source_archive_text(source)):
+            return ()
+    return tuple(node.source_archive_versions)
+
+
+def required_memory_dependencies(node: Any, get_memory: Callable[[str], Any]) -> set[str]:
+    sources = independent_resource_source_ids(node, get_memory)
+    if sources:
+        return set(sources)
+    return {identity for field in ('source_event_ids', 'evidence_event_ids', 'source_answer_ids')
+            for identity in getattr(node, field, ())}
 
 
 def _node_evidence_ids(node: Any) -> list[str]:

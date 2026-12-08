@@ -440,6 +440,7 @@ def current_memory_state(repository, user_id, store_id, *, snapshot=None, connec
     """Current owner-visible records; human review cannot revive withdrawn evidence."""
     from .promotion import PromotionRepository
     from .pattern_workflow import stale_insight_event_ids
+    from .eligibility import independent_resource_source_ids, required_memory_dependencies
 
     class PublicationView(PromotionRepository):
         def __init__(self, store, connection):
@@ -482,9 +483,7 @@ def current_memory_state(repository, user_id, store_id, *, snapshot=None, connec
                 return False
             if isinstance(node, EventMemory) and not is_source_archive(node) and view.event_source_currency(user_id, node.id) != 'current':
                 return False
-            dependencies = set()
-            for field in ('source_event_ids', 'evidence_event_ids', 'source_answer_ids'):
-                dependencies.update(getattr(node, field, ()))
+            dependencies = required_memory_dependencies(node, view.get_memory)
             if not all(current_evidence(view.get_memory(identity), visiting | {node.id}) for identity in dependencies):
                 return False
             if isinstance(node, DialogueInsight) and stale_insight_event_ids(node, [view.get_memory(identity) for identity in node.source_event_ids]):
@@ -519,6 +518,15 @@ def current_memory_state(repository, user_id, store_id, *, snapshot=None, connec
             item['linked_event_changed'] = linked_event_changed(by_id.get(item['id']))
         current_ids = [node.id for node in memories if current_evidence(node)]
         current_set = set(current_ids)
+        for item in result:
+            node = by_id[item['id']]
+            if independent_resource_source_ids(node, view.get_memory):
+                current_events = set(node.evidence_event_ids) & current_set
+                item['evidence_current'] = bool(current_events) and len(current_events) == len(node.evidence_event_ids)
+                if not current_events:
+                    item['evidence_status'] = 'missing_event_evidence'
+                elif len(current_events) < len(node.evidence_event_ids):
+                    item['evidence_status'] = 'partial_event_evidence'
         active_set = {item['id'] for item in result}
         # Owner review is intentionally wider than model recall. Editing an
         # extracted event changes an insight's evidence signature, but must not
