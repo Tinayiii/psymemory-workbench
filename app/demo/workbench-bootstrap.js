@@ -100,18 +100,18 @@
     await load('./workbench-discovery.js');
     if(live){
       await load('./graph-local-projection.js');
-      await load('./graph-viewport-layout.js');
+      await load('./graph-viewport-layout.js?v=graph-glow-2');
     }
     if(live)await load('./dsh-task-history.js');
-    for(const file of ['network-reference-motion.js','network-reference-interactive.js','memory-people-review.js','memory-workbench.js?v=model-setup-1'])await load('./'+file);
+    for(const file of ['network-reference-motion.js','network-reference-interactive.js?v=graph-label-layout-2','memory-people-review.js','memory-workbench.js?v=project-intro-1'])await load('./'+file);
     const names=window.workbenchFieldNames;
     if(names?.F003)document.querySelector('#tab-graph').textContent=names.F003;
     document.querySelector('.wordmark').href=live?'?dataset=live&view=discovery':real?'?dataset=real&view=discovery':'?view=discovery';
     if(live){
       await load('./dsh-model-setup.js?v=3');
-      await load('./dsh-connection-settings.js?v=model-setup-1');
+      await load('./dsh-connection-settings.js?v=project-mcp-guide-1');
       await load('/assets/understanding_update.js');
-      await load('./dsh-understanding-update.js?v=model-setup-1');
+      await load('./dsh-understanding-update.js?v=graph-glow-2');
       const importStyle=document.createElement('link');importStyle.rel='stylesheet';importStyle.href='./ai-conversation-import.css';document.head.append(importStyle);
       await load('./ai-conversation-import.js?v=2');
       document.querySelector('#about-info').textContent='拖动移动图谱，滚轮缩放，点击光点查看内容。';

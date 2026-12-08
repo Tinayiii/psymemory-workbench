@@ -8,6 +8,7 @@
   open.innerHTML='<img src="./material-icons/outline_settings_black_24.png" alt="">';
   document.querySelector('.workspace-utilities').append(open);
   const dialog=document.createElement('dialog');
+  dialog.setAttribute('data-dsh-no-drag','');
   dialog.className='wb-dialog dsh-setup-dialog';dialog.setAttribute('aria-labelledby','dsh-settings-title');
   dialog.innerHTML=`<div class="dialog-top"><div>
     <div class="dsh-settings-breadcrumb" data-settings-breadcrumb><button type="button" data-settings-home>设置</button><span data-settings-crumb></span></div>
@@ -38,12 +39,22 @@
     </fieldset>
     <p>按当前连接已授权的类型读取。模型整理的记忆提取后即可使用；你可以修改原文重新提取，或撤回结果。敏感内容仍遵循这里的读取权限。</p>
     <p>保存后应用于后续查询。关闭不会撤回已经发送给 DSH 的内容。</p>
+    <details id="dsh-mcp-connection-parameters" class="workbench-disclosure" hidden>
+      <summary>STDIO MCP 连接参数</summary>
+      <dl>
+        <dt>控制目录（--control-root）</dt>
+        <dd><code id="dsh-mcp-control-root"></code></dd>
+        <dt>连接 ID（--connection-id）</dt>
+        <dd><code id="dsh-mcp-connection-id"></code></dd>
+      </dl>
+    </details>
     <p id="dsh-settings-status" role="status" aria-live="polite"></p>
     <button type="submit" class="wb-button light">保存权限</button></form>`;
   document.body.append(dialog);
   const grantForm=dialog.querySelector('#dsh-settings-form');
   const select=grantForm.querySelector('#dsh-connection'),check=grantForm.querySelector('#dsh-sensitive'),save=grantForm.querySelector('[type=submit]'),status=grantForm.querySelector('[role=status]');
   const name=grantForm.querySelector('#dsh-connection-name'),newConnection=grantForm.querySelector('#dsh-new-connection'),grantFields=[...grantForm.querySelectorAll('[data-grant]')],patterns=grantForm.querySelector('#dsh-grant-patterns');
+  const mcpParameters=grantForm.querySelector('#dsh-mcp-connection-parameters');
   let csrf='',connections=[],busy=false,loaded=false,pendingGrant=null;
   const NEW_CONNECTION='__new__';
   const selected=()=>connections.find(c=>c.id===select.value);
@@ -63,6 +74,10 @@
     const labels={events:'事件',people:'人物',basic_facts:'基础信息',answers:'人生回答',resources:'资源',insights:'洞察',patterns:'个人模式'};
     const granted=c?Object.entries(c.grants).filter(([,v])=>v===true||(typeof v==='string'&&v!=='off')).map(([k])=>labels[k]||k):[];
     dialog.querySelector('#dsh-grant-scope').textContent=c?'当前已授权：'+(granted.join('、')||'尚未授权任何记忆类型'):'勾选你允许 DSH 读取的记忆类型，再创建连接。未勾选的类型不会被授权。';
+    const runtimeDirectory=window.dshLiveWorkbench.state.runtime_directory;
+    mcpParameters.hidden=!loaded||!c||!runtimeDirectory;
+    mcpParameters.querySelector('#dsh-mcp-control-root').textContent=mcpParameters.hidden?'':runtimeDirectory.replace(/[\\/]+$/,'')+'/port';
+    mcpParameters.querySelector('#dsh-mcp-connection-id').textContent=mcpParameters.hidden?'':c.id;
   }
   function populate(){
     const c=selected();check.checked=!!c?.sensitive;

@@ -5,8 +5,7 @@
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const copy=window.workbenchCopy,query=new URLSearchParams(location.search),live=window.dshLiveWorkbench||null;
   const workspaceTabs=$('.workspace-tabs');
-  const tabViews=Array.from(workspaceTabs.querySelectorAll('[data-workspace]'),tab=>tab.dataset.workspace);
-  const views=[...tabViews,'about'];
+  const views=Array.from(workspaceTabs.querySelectorAll('[data-workspace]'),tab=>tab.dataset.workspace);
   const stickerDirectory=new URL('./assets/workbench-stickers/',location.href).href;
   const resume=live&&history.state?.psyReviewResume?.storeId===live.storeId?history.state.psyReviewResume:null;
   if(resume)history.replaceState({...history.state,psyReviewResume:null},'',location.href);
@@ -98,15 +97,13 @@
   function setView(view,{focus=false}={}){
     if(!views.includes(view))return;state.view=view;document.body.dataset.workspaceView=view;
     for(const key of views)$(`#panel-${key}`).hidden=key!==view;
-    for(const key of tabViews){
+    for(const key of views){
       const tab=$(`#tab-${key}`);
       tab.setAttribute('aria-selected',String(key===view));
-      tab.tabIndex=key===view||view==='about'&&key==='archive'?0:-1;
+      tab.tabIndex=key===view?0:-1;
     }
-    const projectIntro=$('#open-project-intro');
-    projectIntro.setAttribute('aria-current',view==='about'?'page':'false');
     updateURL();
-    if(focus)(view==='about'?projectIntro:$(`#tab-${view}`)).focus();
+    if(focus)$(`#tab-${view}`).focus();
     if(live&&liveDataChanged&&(view==='discovery'||view==='graph')){void reloadPreservingView().catch(error=>{console.error(error);});return;}
     $('#graph-info').hidden=true;$('#about-control').setAttribute('aria-expanded','false');
     syncSummary();window.dispatchEvent(new CustomEvent('workbench:view',{detail:{view}}));
@@ -1021,13 +1018,30 @@
     const tab=event.target.closest('[data-workspace]');
     if(!tab||!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
     event.preventDefault();
-    const index=tabViews.indexOf(tab.dataset.workspace),last=tabViews.length-1;
+    const index=views.indexOf(tab.dataset.workspace),last=views.length-1;
     const step=event.key==='ArrowRight'?1:-1;
-    const next=event.key==='Home'?0:event.key==='End'?last:(index+step+tabViews.length)%tabViews.length;
-    setView(tabViews[next],{focus:true});
+    const next=event.key==='Home'?0:event.key==='End'?last:(index+step+views.length)%views.length;
+    setView(views[next],{focus:true});
   });
-  $('#open-project-intro').addEventListener('click',()=>setView('about'));
   $('#project-intro-to-archive').addEventListener('click',()=>setView('archive',{focus:true}));
+  const practiceDialog=$('#project-practice-dialog');
+  const practiceTitle=$('#project-practice-dialog-title');
+  let practiceTrigger=null;
+  for(const button of document.querySelectorAll('.project-practice-trigger')){
+    button.addEventListener('click',()=>{
+      const card=button.closest('.project-practice-card');
+      practiceTrigger=button;
+      practiceTitle.textContent=card.querySelector('h4').textContent;
+      $('#project-practice-dialog-content').replaceChildren(card.querySelector('template').content.cloneNode(true));
+      practiceDialog.showModal();
+      practiceDialog.scrollTop=0;
+      practiceTitle.focus({preventScroll:true});
+    });
+  }
+  practiceDialog.addEventListener('close',()=>{
+    practiceTrigger?.focus({preventScroll:true});
+    practiceTrigger=null;
+  });
   document.addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b)return;
     if(b.dataset.memoryEmptyAction==='archive'){setView('archive',{focus:true});return;}

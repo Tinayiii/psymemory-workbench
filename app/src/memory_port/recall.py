@@ -69,6 +69,8 @@ class _CachedRepository:
         user_id = self._memories[0].user_id if self._memories else ""
         self._retired = repository.list_lifecycle_retired(user_id)
         self._derived_event_ids = repository.list_source_extraction_event_ids(user_id)
+        self._source_projections = {}
+        self._privacy_flags = {}
 
     def get_memory(self, identity):
         return self._by_id.get(identity)
@@ -83,17 +85,28 @@ class _CachedRepository:
         return (str(entity_kind), str(entity_id)) in self._retired
 
     def event_source_projection(self, user_id, event_id):
-        if event_id not in self._derived_event_ids:
-            return {
-                "source_currency": "current",
-                "source_extraction_version_id": None,
-                "source_archive_id": None,
-                "reconciliation": None,
-            }
-        return self._repository.event_source_projection(user_id, event_id)
+        key = (user_id, event_id)
+        if key not in self._source_projections:
+            self._source_projections[key] = (
+                self._repository.event_source_projection(user_id, event_id)
+                if event_id in self._derived_event_ids else {
+                    "source_currency": "current",
+                    "source_extraction_version_id": None,
+                    "source_archive_id": None,
+                    "reconciliation": None,
+                }
+            )
+        return dict(self._source_projections[key])
 
     def event_source_currency(self, user_id, event_id):
         return self.event_source_projection(user_id, event_id)["source_currency"]
+
+    def forbid_person_name_outbound(self, user_id):
+        if user_id not in self._privacy_flags:
+            self._privacy_flags[user_id] = bool(
+                self._repository.store.privacy_settings(user_id).forbid_person_name_outbound
+            )
+        return self._privacy_flags[user_id]
 
     def __getattr__(self, name):
         return getattr(self._repository, name)

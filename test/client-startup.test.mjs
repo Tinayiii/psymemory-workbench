@@ -12,6 +12,7 @@ function mountPanel(fetch) {
   let state
   let onMount
   let render
+  let descriptor
   const react = {
     createElement: (type, props, ...children) => ({ type, props, children }),
     useState(initial) {
@@ -28,12 +29,13 @@ function mountPanel(fetch) {
     window: { __ModuleLoader__: { load({ factory }) {
       factory(() => react).apply({
         effect: effect => effect(),
-        desktopWorkbenches: { register: (_entry, panel) => { render = panel } },
+        desktopWorkbenches: { register: (entry, panel) => { descriptor = entry; render = panel } },
       })
     } } },
   })
   render()
   return {
+    descriptor,
     async start() {
       onMount()
       await setImmediate()
@@ -50,6 +52,25 @@ function find(node, predicate) {
     if (match) return match
   }
 }
+
+test('registers a single full-width compact toolbar outside the scrolling frame', async () => {
+  const url = 'http://127.0.0.1:8765/dsh/start?token=test-token'
+  const panel = mountPanel(async () => Response.json({ status: 'ready', url }))
+  assert.equal(panel.descriptor.customFrame, true)
+  assert.equal(panel.descriptor.headerLayout, 'compact')
+  await panel.start()
+  const root = panel.render()
+  const [toolbar, content] = root.children
+  assert.equal(toolbar.props['data-dsh-workbench-toolbar'], '')
+  assert.equal(toolbar.props.style.width, '100%')
+  assert.equal(toolbar.props.style.minHeight, undefined)
+  assert.equal(toolbar.props.style.padding, undefined)
+  assert.equal(content.type, 'iframe')
+  assert.equal(content.props.src, url)
+  assert.equal(root.props.style.overflow, undefined)
+  assert.equal(find(root, node => node.props?.['data-dsh-compact-toolbar'] !== undefined ||
+    node.props?.['data-dsh-compact-valid'] !== undefined), undefined)
+})
 
 test('shows the installation action for a missing runtime and opens the panel after retry', async () => {
   const failure = startupFailure(new MissingRuntimeComponentError())

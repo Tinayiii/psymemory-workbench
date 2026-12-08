@@ -8,6 +8,7 @@
   open.id = 'open-understanding-update'; open.textContent = '洞察';
   document.querySelector('#discovery-actions').append(open);
   const dialog = document.createElement('dialog');
+  dialog.setAttribute('data-dsh-no-drag','');
   dialog.className = 'wb-dialog dsh-insight-dialog'; dialog.id = 'understanding-update-dialog';
   dialog.setAttribute('aria-labelledby', 'understanding-update-title');
   dialog.innerHTML = `<div class="dialog-top"><h2 id="understanding-update-title">洞察 · L2 长期记忆</h2>

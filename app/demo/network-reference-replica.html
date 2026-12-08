@@ -15,6 +15,7 @@
     #network.is-over-node{cursor:pointer}#network.is-dragging{cursor:grabbing}#network:focus-visible{box-shadow:inset 0 0 0 1px #777}
     .links line{stroke:var(--wb-graph-link);stroke-width:.65;vector-effect:non-scaling-stroke;pointer-events:none}.links line[data-pending="true"]{stroke-dasharray:3 4}
     .graph-node,.graph-label{pointer-events:none}.graph-label{font-size:10px;fill:var(--wb-graph-label);paint-order:stroke;stroke:#000;stroke-width:3px;stroke-linejoin:round}
+    .graph-label-leader{fill:none;stroke:var(--wb-graph-label-evidence);stroke-opacity:.42;stroke-width:1;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;pointer-events:none}
     .sphere-surface{opacity:.8}.sphere-edge{fill:none;stroke:#e9f0f8;stroke-opacity:.08;stroke-width:.4;vector-effect:non-scaling-stroke}
     .graph-label[data-level="l2"]{font-weight:500;fill:var(--wb-graph-label-l2)}.graph-label[data-level="l3"]{font-weight:500;fill:var(--wb-graph-label-l3)}.graph-label[data-level="schema"]{font-weight:500;fill:var(--wb-graph-label-schema)}.graph-label[data-level="element"]{fill:var(--wb-graph-label-element)}.status-ring{fill:none;stroke-width:1;stroke-dasharray:2 3;vector-effect:non-scaling-stroke}
     .node-hit{cursor:pointer;outline:none}.node-hit .hit-area{fill:transparent;stroke:none;pointer-events:all}
@@ -39,6 +40,8 @@
     .detail-drawer{position:absolute;right:0;top:0;bottom:0;z-index:10;background:#101112f5;border-left:1px solid #3b3b3b;box-shadow:-16px 0 50px #0008;display:flex;flex-direction:column;backdrop-filter:blur(18px)}
     .drawer-head{flex:none;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:22px 22px 18px;border-bottom:1px solid #303030}
     .drawer-head p{margin:0 0 9px;font-size:10px;color:#8d969b;letter-spacing:.08em}.drawer-head h2{margin:0;font-weight:500;font-size:21px;line-height:1.4;color:#f1f1ed}
+    .drawer-heading{flex:1;min-inline-size:0}.drawer-title-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}.drawer-title-row h2{max-inline-size:100%;overflow-wrap:anywhere}
+    .drawer-title-row .status-badge{flex:none;margin:0;white-space:nowrap;line-height:1.4}
     .drawer-body{overflow-y:auto;overscroll-behavior:contain;padding:20px 22px 30px;scrollbar-width:thin;scrollbar-color:#555 transparent}
     .drawer-meta{font-size:11px;color:#8a9196;margin:0 0 12px}.drawer-summary{font-size:13px;line-height:1.8;color:#bfc3c5;margin:0 0 20px}
     .detail-section{border-top:1px solid #303234;padding-top:16px;margin-top:18px}.detail-section h3{font-size:11px;font-weight:500;letter-spacing:.06em;color:#9ea7ad;margin:0 0 12px}
@@ -67,10 +70,10 @@
     @media(max-width:700px){.motion-control,.has-drawer .motion-control{right:14px;bottom:72px}.scene-hint{max-width:calc(100% - 120px)}}
   </style>
   <link rel="stylesheet" href="./workbench-typography.css">
-  <link rel="stylesheet" href="./memory-workbench.css?v=onboarding-1">
+  <link rel="stylesheet" href="./memory-workbench.css?v=graph-density-1">
   <link rel="stylesheet" href="./real-eval-details.css?v=type-2">
   <link rel="stylesheet" href="./workbench-overlay.css">
-  <link rel="stylesheet" href="./dsh-onboarding.css?v=6">
+  <link rel="stylesheet" href="./dsh-onboarding.css?v=8">
   <link rel="stylesheet" href="./dsh-model-setup.css?v=3">
 </head>
 <body data-workspace-view="graph">
@@ -83,10 +86,9 @@
         <button id="tab-discovery" type="button" role="tab" aria-controls="panel-discovery" aria-selected="false" tabindex="-1" data-workspace="discovery">记忆</button>
         <button id="tab-graph" type="button" role="tab" aria-controls="panel-graph" aria-selected="true" tabindex="-1" data-workspace="graph">记忆图谱</button>
         <button id="tab-mcp" type="button" role="tab" aria-controls="panel-mcp" aria-selected="false" tabindex="-1" data-workspace="mcp">MCP 管理</button>
+        <button id="tab-about" type="button" role="tab" aria-controls="panel-about" aria-selected="false" tabindex="-1" data-workspace="about">项目介绍</button>
       </nav>
-      <div class="workspace-utilities">
-        <button id="open-project-intro" class="project-intro-nav" type="button" aria-controls="panel-about">项目介绍</button>
-      </div>
+      <div class="workspace-utilities"></div>
       <span id="workspace-summary" class="sr-only"></span>
     </div>
   </header>
@@ -128,11 +130,11 @@
       </div>
     </section>
     <section id="panel-graph" class="workspace-panel graph-panel" role="tabpanel" aria-labelledby="tab-graph">
-  <div class="graph-heading"><h2>记忆图谱</h2><span id="graph-count" class="section-count"></span><label class="section-search graph-search"><span class="sr-only">搜索图谱内容</span><input id="graph-search" type="search" placeholder="搜索人物、事件或内容"></label><div id="graph-search-results" class="graph-search-results" role="listbox" hidden></div></div>
+  <div class="graph-heading"><h2>记忆图谱</h2><span id="graph-count" class="section-count"></span><label class="section-search graph-search"><span class="sr-only">搜索图谱内容</span><input id="graph-search" type="search" placeholder="搜索人物、事件或内容"></label><div id="graph-search-results" class="graph-search-results" role="listbox" hidden data-dsh-no-drag></div></div>
   <div class="stage" id="stage" aria-label="可交互的事件网络">
-    <div id="graph-groups" class="graph-groups" hidden></div>
+    <div id="graph-groups" class="graph-groups" hidden data-dsh-no-drag></div>
     <div id="graph-local-nav" class="graph-local-nav" hidden></div>
-    <svg id="network" viewBox="0 0 1200 675" preserveAspectRatio="xMidYMid meet" role="group" tabindex="0" aria-label="拖动浏览事件网络" aria-describedby="network-help">
+    <svg id="network" viewBox="0 0 1200 675" preserveAspectRatio="xMidYMid meet" role="group" tabindex="0" aria-label="拖动浏览事件网络" aria-describedby="network-help" data-dsh-no-drag>
       <defs id="graph-defs"></defs>
       <g id="world">
         <g class="links" id="links"></g>
@@ -161,9 +163,15 @@
     </div>
     <div id="node-tooltip" class="node-tooltip" role="tooltip" hidden></div>
     <button class="motion-control" id="motion-toggle" type="button" aria-pressed="false">暂停动效</button>
-    <aside id="detail-drawer" class="detail-drawer" aria-labelledby="drawer-title" hidden>
+    <aside id="detail-drawer" class="detail-drawer" aria-labelledby="drawer-title" hidden data-dsh-no-drag>
       <header class="drawer-head">
-        <div><p id="drawer-kicker"></p><h2 id="drawer-title" tabindex="-1"></h2></div>
+        <div class="drawer-heading">
+          <p id="drawer-kicker"></p>
+          <div class="drawer-title-row">
+            <h2 id="drawer-title" tabindex="-1"></h2>
+            <span id="drawer-status" class="status-badge" hidden></span>
+          </div>
+        </div>
         <button data-overlay-close id="drawer-close" type="button" aria-label="关闭详情" title="关闭"></button>
       </header>
       <div class="drawer-body" id="drawer-body"></div>
@@ -209,7 +217,7 @@
         </div>
       </div>
     </section>
-    <section id="panel-about" class="workspace-panel reading-panel" aria-labelledby="project-intro-title" hidden>
+    <section id="panel-about" class="workspace-panel reading-panel" role="tabpanel" aria-labelledby="tab-about" hidden>
       <div class="reading-width">
         <header class="project-intro-header">
           <div>
@@ -336,6 +344,55 @@
             </dl>
           </section>
         </section>
+        <section class="project-intro-section" aria-labelledby="project-usage-title">
+          <h3 id="project-usage-title">使用指南</h3>
+          <p>DSH Desktop 和本地浏览器打开的是同一套工作台，布局和操作一致。微信、Codex 和其他接入的 AI 客户端可以在对话时读取已获授权的记忆。原文和提取结果保存在本地 SQLite 记忆库里，实际能看到哪些记录取决于连接的库和授权范围。</p>
+          <dl class="project-pain-list">
+            <div>
+              <dt>在 DSH Desktop 中使用</dt>
+              <dd>安装并切换到 PsyMemory 工作台。在「档案」导入日记或 AI 对话，点击「提取记忆」，再到「记忆」核对并确认。开启记忆读取权限后，可以在 DSH 对话里请 AI 帮你找回相关经历。</dd>
+            </div>
+            <div>
+              <dt>连接微信 Claw</dt>
+              <dd>在已安装 PsyMemory 的 DSH Desktop 中启用微信 Claw 插件，打开微信悬浮球，选好对话模型后用微信扫码绑定。允许这条连接读取记忆后，可以在微信问「帮我找一次以前应对类似反馈的经历」。</dd>
+            </div>
+            <div>
+              <dt>在本地浏览器使用</dt>
+              <dd>
+                npm 包用于安装 DSH 工作台。独立打开时，从项目目录启动本地服务，并在浏览器打开终端打印的工作台地址。运行目录用于保存这次打开的本地记忆库。
+                <pre class="project-usage-command"><code>python scripts/serve_dsh_demo.py --runtime-dir ./psy-memory-data --port 8765 --frame-origin http://127.0.0.1:8765</code></pre>
+              </dd>
+            </div>
+            <div>
+              <dt>连接 Codex 或其他本地 AI</dt>
+              <dd>
+                <p><strong>Codex 可以接。</strong> PsyMemory 通过只读 STDIO MCP 提供 <code>memory_search</code>（查找记忆）和 <code>memory_get_evidence</code>（查看授权的证据片段）。已用测试库验证搜索和证据回读。接好以后，工作台页面关着也可以读取。</p>
+                <details class="workbench-disclosure project-mcp-guide" data-dsh-no-drag>
+                  <summary>查看连接方法和示例</summary>
+                  <h4>先为要读取的库授权</h4>
+                  <p>先在工作台切到想读取的记忆库，再打开「设置 → 记忆读取权限」。选择已有连接，或用「新建 DSH 连接」建立一条，勾选想允许读取的类型后保存。展开「STDIO MCP 连接参数」，取出控制目录和连接 ID。复用同一条连接的客户端会共享它的授权范围。</p>
+                  <h4>添加到 Codex</h4>
+                  <p>将示例中的 Python 路径换成装有 PsyMemory 依赖的解释器。将 <code>PYTHONPATH</code> 指向包含 <code>src/memory_port/mcp_server.py</code> 的程序目录，再填入上一步的控制目录和连接 ID。</p>
+                  <pre class="project-usage-command"><code>codex mcp add --env "PYTHONPATH=C:/PsyMemory/app" psymemory -- "C:/PsyMemory/python/python.exe" -m src.memory_port.mcp_server --control-root "C:/PsyMemory/data/port" --connection-id "你的连接 ID"</code></pre>
+                  <p>运行 <code>codex mcp list</code> 确认出现 <code>psymemory</code>，再重新打开 Codex 开一个新对话。</p>
+                  <h4>添加到其他本地 AI 客户端</h4>
+                  <p>在客户端的 MCP 设置中新建 STDIO 服务，使用下方的命令、参数和环境变量。支持 <code>mcpServers</code> 的客户端可直接参考这份 JSON。</p>
+                  <pre class="project-usage-command"><code>{
+  "mcpServers": {
+    "psymemory": {
+      "command": "C:/PsyMemory/python/python.exe",
+      "args": ["-m", "src.memory_port.mcp_server", "--control-root", "C:/PsyMemory/data/port", "--connection-id", "你的连接 ID"],
+      "env": { "PYTHONPATH": "C:/PsyMemory/app" }
+    }
+  }
+}</code></pre>
+                  <h4>接好后可以这样问</h4>
+                  <blockquote>请从 PsyMemory 找一次我遇到临时改需求的经历，先说你找到了什么，再打开相关证据，告诉我当时实际尝试过哪种办法。</blockquote>
+                </details>
+              </dd>
+            </div>
+          </dl>
+        </section>
         <section class="project-intro-section" aria-labelledby="project-practice-title">
           <h3 id="project-practice-title">最佳实践</h3>
           <p class="project-practice-note">三只小猫的经历和引文均为虚构示例。在 DSH 对话中使用示例前，请开启相应的记忆读取权限。</p>
@@ -346,8 +403,8 @@
                 <p class="project-practice-person">个人觉察 · 林远，刚入职</p>
                 <h4 id="project-practice-feedback">听到反馈时，我在担心什么</h4>
                 <p>同事说「这页要补依据」。林远心里一紧，想到「他们觉得我不行」。提取结果只写了「回避修改」，他想回看当天的原话。</p>
-                <details class="workbench-disclosure project-practice-details">
-                  <summary>查看操作和示例对话</summary>
+                <button class="wb-button quiet project-practice-trigger" type="button" aria-haspopup="dialog" aria-controls="project-practice-dialog">查看操作和示例对话</button>
+                <template>
                   <dl>
                     <dt>在工作台中</dt>
                     <dd>在「记忆」打开待确认的单次反应链。按 CBT 的认知模型，分别核对同事说的话、自己当时的解读和实际做过的事，修正后再确认。</dd>
@@ -356,7 +413,7 @@
                     <dt>帮到了什么</dt>
                     <dd>原文记着他散会后没马上回复，晚上还是列出了要改的地方。林远看见了自己是在哪一刻把修改意见理解成了否定，也记起自己后来做了什么。下次再听到类似的话，他想先问清需要补哪条依据。</dd>
                   </dl>
-                </details>
+                </template>
               </div>
             </article>
             <article class="project-practice-card" aria-labelledby="project-practice-transition">
@@ -365,8 +422,8 @@
                 <p class="project-practice-person">给自己找帮助 · 沈禾，考虑转型</p>
                 <h4 id="project-practice-transition">找回曾经帮过自己的做法</h4>
                 <p>沈禾几次深夜刷到岗位，急着改简历，第二天又累又没想清方向。她记得有一次做得不一样，想从旧记录里找回来。</p>
-                <details class="workbench-disclosure project-practice-details">
-                  <summary>查看操作和示例对话</summary>
+                <button class="wb-button quiet project-practice-trigger" type="button" aria-haspopup="dialog" aria-controls="project-practice-dialog">查看操作和示例对话</button>
+                <template>
                   <dl>
                     <dt>在工作台中</dt>
                     <dd>按时间回看几次想转型的日记。借 DBT 的行为链核对那天是怎么一步步从着急刷岗位走到熬夜改简历的。再从「资源」查看曾对她有帮助的人和做法。</dd>
@@ -375,7 +432,7 @@
                     <dt>帮到了什么</dt>
                     <dd>《周五回家路上》记着她和前同事聊了半小时，列出了自己想保留的工作内容，随后试了一个小项目。找回这段记录后，她有了一个愿意再试的办法，可以先约一次聊聊。</dd>
                   </dl>
-                </details>
+                </template>
               </div>
             </article>
             <article class="project-practice-card" aria-labelledby="project-practice-companion">
@@ -384,8 +441,8 @@
                 <p class="project-practice-person">个人伙伴 · 周然，AI 行业从业者</p>
                 <h4 id="project-practice-companion">换了工具，也能接着聊自己</h4>
                 <p>周然换到 DSH 后又遇到临时改需求。她想让 AI 了解相关的旧经历，也有一些私人内容希望只存本地。</p>
-                <details class="workbench-disclosure project-practice-details">
-                  <summary>查看操作和示例对话</summary>
+                <button class="wb-button quiet project-practice-trigger" type="button" aria-haspopup="dialog" aria-controls="project-practice-dialog">查看操作和示例对话</button>
+                <template>
                   <dl>
                     <dt>在工作台中</dt>
                     <dd>用「档案 → 导入 → AI 对话」导入想保留的 Claude 对话。选择愿意授权提取的材料，核对经历和资源，再设置 DSH 可读取的范围。</dd>
@@ -394,7 +451,7 @@
                     <dt>帮到了什么</dt>
                     <dd>《交付前一晚》记着她出去走了十分钟，回来列出第二天要讲的三点。AI 可以拿这段原话问她「上次你把要讲的三点列了出来。这次你最想先理清哪一件？」周然可以从眼前的问题接着聊。</dd>
                   </dl>
-                </details>
+                </template>
               </div>
             </article>
           </div>
@@ -402,10 +459,17 @@
       </div>
     </section>
   </main>
+  <dialog id="project-practice-dialog" class="wb-dialog project-practice-dialog" aria-labelledby="project-practice-dialog-title" data-dsh-no-drag>
+    <div class="dialog-top">
+      <h2 id="project-practice-dialog-title" tabindex="-1"></h2>
+      <button data-overlay-close type="button" aria-label="关闭" title="关闭"></button>
+    </div>
+    <div id="project-practice-dialog-content"></div>
+  </dialog>
   <div id="workbench-toast" class="workbench-toast" role="status" hidden><span></span><button type="button" id="undo-review">撤销</button></div>
-  <dialog id="discovery-dialog" class="wb-dialog discovery-dialog" aria-labelledby="discovery-dialog-title"><div class="dialog-top"><div><span id="discovery-dialog-kind" class="discovery-kind"></span><h2 id="discovery-dialog-title"></h2></div><button data-overlay-close type="button" id="close-discovery" aria-label="关闭" title="关闭"></button></div><div id="discovery-dialog-content"></div><div id="discovery-dialog-actions" class="discovery-dialog-actions"></div><p id="discovery-dialog-status" class="live-action-status" role="status"></p></dialog>
-  <dialog id="discovery-withdraw-dialog" class="wb-dialog discovery-withdraw-dialog" aria-labelledby="discovery-withdraw-title"><div class="dialog-top"><h2 id="discovery-withdraw-title">撤回提取结果</h2><button data-overlay-close type="button" aria-label="关闭" title="关闭"></button></div><p id="discovery-withdraw-description">将停用这条提取结果。原文仍保留，可以重新提取。</p><p id="discovery-withdraw-item"></p><p id="discovery-withdraw-status" class="live-action-status" role="status"></p><div class="discovery-withdraw-actions"><button id="cancel-discovery-withdraw" class="wb-button quiet" type="button">取消</button><button id="confirm-discovery-withdraw" class="wb-button danger" type="button">撤回这条内容</button></div></dialog>
-  <dialog id="discovery-help-dialog" class="wb-dialog discovery-help-dialog" aria-labelledby="discovery-help-title">
+  <dialog id="discovery-dialog" class="wb-dialog discovery-dialog" aria-labelledby="discovery-dialog-title" data-dsh-no-drag><div class="dialog-top"><div><span id="discovery-dialog-kind" class="discovery-kind"></span><h2 id="discovery-dialog-title"></h2></div><button data-overlay-close type="button" id="close-discovery" aria-label="关闭" title="关闭"></button></div><div id="discovery-dialog-content"></div><div id="discovery-dialog-actions" class="discovery-dialog-actions"></div><p id="discovery-dialog-status" class="live-action-status" role="status"></p></dialog>
+  <dialog id="discovery-withdraw-dialog" class="wb-dialog discovery-withdraw-dialog" aria-labelledby="discovery-withdraw-title" data-dsh-no-drag><div class="dialog-top"><h2 id="discovery-withdraw-title">撤回提取结果</h2><button data-overlay-close type="button" aria-label="关闭" title="关闭"></button></div><p id="discovery-withdraw-description">将停用这条提取结果。原文仍保留，可以重新提取。</p><p id="discovery-withdraw-item"></p><p id="discovery-withdraw-status" class="live-action-status" role="status"></p><div class="discovery-withdraw-actions"><button id="cancel-discovery-withdraw" class="wb-button quiet" type="button">取消</button><button id="confirm-discovery-withdraw" class="wb-button danger" type="button">撤回这条内容</button></div></dialog>
+  <dialog id="discovery-help-dialog" class="wb-dialog discovery-help-dialog" aria-labelledby="discovery-help-title" data-dsh-no-drag>
     <div class="dialog-top">
       <h2 id="discovery-help-title">记忆使用指南</h2>
       <img class="memory-help-art" src="./assets/workbench-stickers/help-constellation.png" width="2172" height="724" alt="" decoding="async">
@@ -438,7 +502,7 @@
       <div id="memory-category-help" class="memory-category-help"></div>
     </details>
   </dialog>
-  <dialog id="import-dialog" class="wb-dialog" aria-labelledby="import-title"><div class="dialog-top"><h2 id="import-title">导入档案</h2><button data-overlay-close type="button" id="close-import" aria-label="关闭" title="关闭"></button></div><div class="import-type-tabs" role="tablist" aria-label="选择导入方式"><button type="button" role="tab" data-import-type="text" aria-controls="import-text-pane" aria-selected="true">直接输入</button><button type="button" role="tab" data-import-type="file" aria-controls="import-file-pane" aria-selected="false">上传文件</button><button type="button" role="tab" data-import-type="conversation" aria-controls="ai-import-pane" aria-selected="false">AI 对话</button></div><form id="import-form"><section id="import-text-pane" role="tabpanel"><label for="import-text">原文内容</label><textarea id="import-text" rows="8" placeholder="写下或粘贴一段想留住的经历……"></textarea></section><section id="import-file-pane" role="tabpanel" hidden><label for="import-source-file">选择原文文件（可多选）</label><div class="archive-file-picker"><input id="import-source-file" type="file" accept=".txt,.md,.json" multiple aria-describedby="import-file-selection"><label for="import-source-file" class="wb-button quiet">选择文件</label><span id="import-file-selection" aria-live="polite">未选择</span></div>
+  <dialog id="import-dialog" class="wb-dialog" aria-labelledby="import-title" data-dsh-no-drag><div class="dialog-top"><h2 id="import-title">导入档案</h2><button data-overlay-close type="button" id="close-import" aria-label="关闭" title="关闭"></button></div><div class="import-type-tabs" role="tablist" aria-label="选择导入方式"><button type="button" role="tab" data-import-type="text" aria-controls="import-text-pane" aria-selected="true">直接输入</button><button type="button" role="tab" data-import-type="file" aria-controls="import-file-pane" aria-selected="false">上传文件</button><button type="button" role="tab" data-import-type="conversation" aria-controls="ai-import-pane" aria-selected="false">AI 对话</button></div><form id="import-form"><section id="import-text-pane" role="tabpanel"><label for="import-text">原文内容</label><textarea id="import-text" rows="8" placeholder="写下或粘贴一段想留住的经历……"></textarea></section><section id="import-file-pane" role="tabpanel" hidden><label for="import-source-file">选择原文文件（可多选）</label><div class="archive-file-picker"><input id="import-source-file" type="file" accept=".txt,.md,.json" multiple aria-describedby="import-file-selection"><label for="import-source-file" class="wb-button quiet">选择文件</label><span id="import-file-selection" aria-live="polite">未选择</span></div>
       <p class="import-format-note">请上传符合格式的Markdown、Json、TXT文件，支持上传多个文件</p>
       <details class="import-format-help">
         <summary>查看模板与切分规则</summary>
@@ -452,8 +516,8 @@
           <span id="import-copy-status" role="status" hidden></span>
         </div>
       </details></section><p id="import-status" class="live-action-status" role="status"></p><div class="import-dialog-foot"><button type="submit" class="wb-button light">保存到档案</button></div></form><section id="ai-import-pane" role="tabpanel" aria-label="AI 对话导入" hidden></section></dialog>
-  <dialog id="batch-extract-dialog" class="wb-dialog batch-extract-dialog" aria-labelledby="batch-extract-title"><div class="dialog-top"><div><h2 id="batch-extract-title">按月份提取原始档案</h2><p>勾选本次要处理的月份。已完成或正在处理的原文不会再次发送给模型。</p></div><button data-overlay-close type="button" id="close-batch-extract" aria-label="关闭" title="关闭"></button></div><div id="batch-extract-tree" class="batch-extract-tree" role="group" aria-label="选择待提取月份"></div><div class="batch-extract-footer"><p id="batch-extract-status" role="status"></p><button id="start-batch-extract" type="button" class="wb-button light" disabled>开始提取</button></div></dialog>
-  <dialog id="archive-progress-dialog" class="wb-dialog archive-progress-dialog" aria-labelledby="archive-progress-title">
+  <dialog id="batch-extract-dialog" class="wb-dialog batch-extract-dialog" aria-labelledby="batch-extract-title" data-dsh-no-drag><div class="dialog-top"><div><h2 id="batch-extract-title">按月份提取原始档案</h2><p>勾选本次要处理的月份。已完成或正在处理的原文不会再次发送给模型。</p></div><button data-overlay-close type="button" id="close-batch-extract" aria-label="关闭" title="关闭"></button></div><div id="batch-extract-tree" class="batch-extract-tree" role="group" aria-label="选择待提取月份"></div><div class="batch-extract-footer"><p id="batch-extract-status" role="status"></p><button id="start-batch-extract" type="button" class="wb-button light" disabled>开始提取</button></div></dialog>
+  <dialog id="archive-progress-dialog" class="wb-dialog archive-progress-dialog" aria-labelledby="archive-progress-title" data-dsh-no-drag>
     <div class="dialog-top"><h2 id="archive-progress-title">提取详情</h2><button data-overlay-close type="button" aria-label="关闭" title="关闭"></button></div>
     <div id="archive-progress-documents" aria-live="polite"></div>
   </dialog>
@@ -464,7 +528,7 @@
     <span id="geometry-count"></span>
     <p id="about-info">拖动移动图谱，滚轮缩放，点击光点查看内容。</p>
   </section>
-  <dialog id="image-dialog" class="image-dialog" aria-labelledby="image-title">
+  <dialog id="image-dialog" class="image-dialog" aria-labelledby="image-title" data-dsh-no-drag>
     <header class="dialog-top"><h2 id="image-title">图片详情</h2><button data-overlay-close type="button" aria-label="关闭图片详情" title="关闭"></button></header>
     <div id="image-content"></div>
   </dialog>
@@ -480,14 +544,13 @@
       for(const tab of document.querySelectorAll('.workspace-tabs [data-workspace]')){
         const selected=tab.dataset.workspace===view;
         tab.setAttribute('aria-selected',String(selected));
-        tab.tabIndex=selected||view==='about'&&tab.dataset.workspace==='archive'?0:-1;
+        tab.tabIndex=selected?0:-1;
       }
-      document.getElementById('open-project-intro').setAttribute('aria-current',view==='about'?'page':'false');
       document.getElementById('workbench-review-list').innerHTML='<p class="empty-note" role="status">正在读取记忆…</p>';
     })();
   </script>
   <script defer src="./dsh-tool-schemas.js?v=1"></script>
   <script defer src="./dsh-tool-guide.js?v=1"></script>
-  <script src="./workbench-bootstrap.js?v=conversation-context-1"></script>
+  <script src="./workbench-bootstrap.js?v=project-mcp-guide-1"></script>
 </body>
 </html>

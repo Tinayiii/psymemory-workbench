@@ -136,7 +136,47 @@
     return best;
   }
 
-  function overview(nodes, width, height, evidenceByEvent) {
+  function spaceCompactNodes(points, width, height, fixedId) {
+    if (points.size < 2) return;
+    const inset = Math.min(16, width / 4, height / 4);
+    const area = (width - 2 * inset) * (height - 2 * inset);
+    const gapLimit = Math.min(37, Math.sqrt(area / points.size) * .7);
+    const baseGap = Math.min(29, gapLimit);
+    const centers = [...points.values()];
+    const items = [...points].map(([id, point]) => ({
+      point,
+      fixed: id === fixedId,
+      pressure: Math.min(1, centers.filter(other => other !== point && distance(point, other) < 44).length / 4),
+    }));
+    // Let crowded pockets borrow space from the surrounding canvas while keeping the selected anchor fixed.
+    for (let pass = 0; pass < 36; pass++) {
+      let adjusted = false;
+      for (let i = 0; i < items.length; i++) {
+        const a = items[i];
+        for (let j = i + 1; j < items.length; j++) {
+          const b = items[j];
+          const gap = baseGap + (gapLimit - baseGap) * Math.max(a.pressure, b.pressure);
+          const dx = b.point.x - a.point.x, dy = b.point.y - a.point.y;
+          const separation = Math.hypot(dx, dy);
+          const push = gap - separation;
+          if (push <= .25) continue;
+          const x = push * (separation ? dx / separation : 1);
+          const y = push * (separation ? dy / separation : 0);
+          const shareA = a.fixed ? 0 : b.fixed ? 1 : .5;
+          a.point.x -= x * shareA; a.point.y -= y * shareA;
+          b.point.x += x * (1 - shareA); b.point.y += y * (1 - shareA);
+          adjusted = true;
+        }
+      }
+      if (!adjusted) break;
+      for (const {point} of items) {
+        point.x = Math.min(width - inset, Math.max(inset, point.x));
+        point.y = Math.min(height - inset, Math.max(inset, point.y));
+      }
+    }
+  }
+
+  function overview(nodes, width, height, evidenceByEvent, compact = false) {
     const points = new Map(), anchors = new Map(), shared = [];
     const ordered = [...nodes].sort(byId);
     function addAnchor(node) {
@@ -213,10 +253,11 @@
       points.delete(event.id);
       points.set(event.id, sharedPosition(event, points));
     }
+    if (compact) spaceCompactNodes(points, width, height);
     return points;
   }
 
-  function focus(nodes, id, width, height) {
+  function focus(nodes, id, width, height, compact = false) {
     const center = {x: width / 2, y: height / 2};
     const positions = new Map([[id, center]]);
     const available = Math.min(width, height) / 2;
@@ -248,6 +289,7 @@
       const step = turn / spokes.length;
       positions.set(spoke.id, spokePoint(center, spoke.id, spoke.low, spoke.high, phase + i * step, step, spoke.index, phase));
     });
+    if (compact) spaceCompactNodes(positions, width, height, id);
     return positions;
   }
 

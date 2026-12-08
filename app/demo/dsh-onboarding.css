@@ -7,17 +7,6 @@
   align-items:center;
   gap:16px;
 }
-.project-intro-nav{
-  padding:10px 0;
-  border:0;
-  border-bottom:1px solid transparent;
-  background:none;
-  color:var(--wb-link);
-  font-size:13px;
-  white-space:nowrap;
-}
-.project-intro-nav:hover{color:var(--wb-title)}
-.project-intro-nav[aria-current="page"]{border-bottom-color:currentColor}
 .archive-intro>.archive-title{
   align-items:center;
   flex-wrap:wrap;
@@ -331,6 +320,28 @@ dialog.wb-dialog.discovery-help-dialog{
   line-height:1.7;
 }
 .project-intro-section > .project-practice-note{margin-bottom:18px}
+.project-usage-command{
+  margin:12px 0 0;
+  padding:12px 16px;
+  border:1px solid var(--line);
+  border-radius:6px;
+  background:#141b23;
+  color:var(--wb-text-secondary);
+  font-size:13px;
+  line-height:1.6;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+.project-usage-command code{font:inherit;font-family:monospace}
+.project-mcp-guide{margin-top:4px}
+.project-mcp-guide h4{margin:16px 0 4px;color:var(--wb-title);font-size:14px}
+.project-mcp-guide p,.project-mcp-guide blockquote{margin:0}
+.project-mcp-guide .project-usage-command + p{margin-top:8px}
+.project-mcp-guide code,#dsh-mcp-connection-parameters code{overflow-wrap:anywhere}
+.project-mcp-guide blockquote{padding:8px 12px;border-left:2px solid var(--wb-focus);background:#141b23}
+#dsh-mcp-connection-parameters dl{margin:0 0 12px}
+#dsh-mcp-connection-parameters dt{margin-top:8px;color:var(--wb-dialog-title);font-weight:600}
+#dsh-mcp-connection-parameters dd{margin:2px 0 0;color:var(--wb-text-secondary)}
 .project-practice-grid{
   display:grid;
   grid-template-columns:repeat(3,minmax(0,1fr));
@@ -359,18 +370,24 @@ dialog.wb-dialog.discovery-help-dialog{
 }
 .project-practice-body > p{margin:0}
 .project-practice-person{color:var(--wb-card-category);font-size:12px}
-.project-practice-details{
-  margin-top:12px;
-  border-top:1px solid var(--line);
+.project-practice-trigger{margin:14px 0 6px}
+.project-practice-dialog{
+  max-height:84dvh;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  font-size:14px;
+  line-height:1.75;
 }
-.project-practice-details dl{margin:4px 0 8px}
-.project-practice-details dt{
-  margin-top:14px;
-  color:var(--wb-card-title);
+.project-practice-dialog .dialog-top{align-items:flex-start}
+.project-practice-dialog .dialog-top h2{color:var(--wb-dialog-title);font-size:20px;line-height:1.45}
+.project-practice-dialog dl{margin:0}
+.project-practice-dialog dt{
+  margin-top:16px;
+  color:var(--wb-dialog-title);
   font-weight:600;
 }
-.project-practice-details dd{margin:4px 0 0;color:var(--wb-text-secondary)}
-.project-practice-details blockquote{
+.project-practice-dialog dd{margin:4px 0 0;color:var(--wb-text-secondary)}
+.project-practice-dialog blockquote{
   margin:0;
   padding:8px 12px;
   border-left:2px solid var(--wb-focus);
@@ -385,6 +402,7 @@ dialog.wb-dialog.discovery-help-dialog{
 @media(max-width:700px){
   .workspace-utilities{grid-column:2;grid-row:1;gap:12px}
   .workspace-tabs{gap:clamp(12px,4vw,25px)}
+  .project-practice-dialog{padding:18px}
   .archive-intro{flex-wrap:wrap}
   .archive-intro>.archive-title{column-gap:8px}
   .archive-primary-actions{margin-left:auto}

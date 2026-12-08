@@ -9,9 +9,11 @@
   const $ = selector => document.querySelector(selector);
   const svg=$('#network'),world=$('#world'),stage=$('#stage'),drawer=$('#detail-drawer'),tooltip=$('#node-tooltip');
   const liveLayout=model.graphCatalog&&window.graphViewportLayout;
-  let sceneKey='',sceneCatalog=null,replacingScene=false;
+  let sceneKey='',sceneCatalog=null,replacingScene=false,compactScene=false;
   if(liveLayout)stage.classList.add('graph-density');
   const camera={x:0,y:0,k:1},graphics=new Map(),hits=new Map(),labels=new Map(),lines=new Map(),visible=new Set(),layerVisible=new Set();
+  const haloLimits=new Map();
+  let haloScale=0;
   const motionBudget=nodes.length>300?12:32;
   let movingNodes=[],movingEdges=[],visibleEdges=[],shownLabels=new Set();
   let selected=null,hovered=null,roving=model.events[0]?.id||nodes[0]?.id||null,lastPoint=null,gesture=null,pinch=null,moved=false;
@@ -69,6 +71,14 @@
     gradient.append(el('stop',{offset:'0%','stop-color':color,'stop-opacity':.78}),el('stop',{offset:'32%','stop-color':color,'stop-opacity':.38}),el('stop',{offset:'66%','stop-color':color,'stop-opacity':.09}),el('stop',{offset:'100%','stop-color':color,'stop-opacity':0}));
     $('#graph-defs').append(gradient);
   });
+  const whiteHalo=el('radialGradient',{id:'compact-white-halo'});
+  whiteHalo.append(
+    el('stop',{offset:'0%','stop-color':'#f1f1ec','stop-opacity':.84}),
+    el('stop',{offset:'36%','stop-color':'#f1f1ec','stop-opacity':.39}),
+    el('stop',{offset:'65%','stop-color':'#f1f1ec','stop-opacity':.08}),
+    el('stop',{offset:'100%','stop-color':'#f1f1ec','stop-opacity':0}),
+  );
+  $('#graph-defs').append(whiteHalo);
   const surface=el('radialGradient',{id:'sphere-surface',cx:'43%',cy:'40%',r:'88%',fx:'40%',fy:'37%'});
   [['0%','#ffffff'],['32%','#f5f6f7'],['70%','#e9edf0'],['100%','#cdd4db']].forEach(([offset,color])=>surface.append(el('stop',{offset,'stop-color':color})));
   const gleam=el('radialGradient',{id:'sphere-gleam'});
@@ -85,7 +95,8 @@
   nodes.forEach(node=>{
     const group=el('g',{class:'graph-node','data-node':node.id,'data-level':node.level,'data-kind':node.kind,'data-status':node.status});
     if(node.graphTier)group.dataset.tier=node.graphTier;
-    const halo=el('circle',{cx:node.x,cy:node.y,fill:`url(#halo-${node.kind})`});
+    if(compactScene)group.style.setProperty('--node-color',node.color);
+    const halo=el('circle',{class:'graph-halo',cx:node.x,cy:node.y,fill:compactScene?'url(#compact-white-halo)':`url(#halo-${node.kind})`});
     const material=el('g',{class:'sphere-surface',opacity:.8});
     const body=el('circle',{cx:node.x,cy:node.y,r:node.radius,fill:'url(#sphere-surface)'});
     const glint=el('ellipse',{cx:node.x-node.radius*.27,cy:node.y-node.radius*.32,rx:node.radius*.37,ry:node.radius*.22,fill:'url(#sphere-gleam)'}),rim=el('circle',{class:'sphere-edge',cx:node.x,cy:node.y,r:node.radius});
@@ -99,7 +110,14 @@
     if(node.graphTier)label.dataset.tier=node.graphTier;
     label.style.display='none';
     label.textContent=(node.title.length>19?node.title.slice(0,18)+'…':node.title)+(pending(node)?` · ${reviewLabel(node)}`:'');
-    $('#graph-labels').append(label);labels.set(node.id,label);
+    const captionGroup=el('g');
+    if(liveLayout){
+      const guide=el('polyline',{class:'graph-label-leader','aria-hidden':'true','data-label-leader-for':node.id});
+      guide.style.display='none';
+      captionGroup.append(guide);
+    }
+    captionGroup.append(label);
+    $('#graph-labels').append(captionGroup);labels.set(node.id,label);
     const hit=el('g',{class:'node-hit',role:'button',tabindex:node.id===roving?0:-1,'aria-label':nodeName(node),'data-node-id':node.id});
     hit.append(el('circle',{class:'hit-area',cx:node.x,cy:node.y}));
     $('#node-hits').append(hit);hits.set(node.id,hit);
@@ -113,6 +131,7 @@
     nodes=nextNodes;edges=nextEdges;drawnById=new Map(nodes.map(node=>[node.id,node]));
     for(const surface of [$('#links'),$('#graph-nodes'),$('#graph-labels'),$('#node-hits'),motionLinks,motionNodeLayer,motionLabels,$('#node-highlights')])surface.replaceChildren();
     for(const map of [graphics,hits,labels,lines])map.clear();
+    haloScale=0;
     shownLabels.clear();
     for(const id of motions.keys())if(!drawnById.has(id))motions.delete(id);
     for(const node of nodes){
@@ -166,10 +185,16 @@
     const scene=target?catalog.focusScene(target):catalog.overview?catalog.overviewScene(capacity):model;
     const event=focusedEvent();
     const candidates=scene.nodes.filter(node=>node.level!=='element'||(event&&node.parentId===event.id));
-    const positions=target?liveLayout.focus(candidates,target.id,width,height):
-      liveLayout.overview(candidates,width,height,catalog.evidenceByEvent);
+    const area=width*height;
+    const primaryCount=candidates.filter(node=>node.graphTier===1).length;
+    // Measure the graph that fits the current canvas, including the space lost to a panel.
+    compactScene=primaryCount>=8&&primaryCount*32_000>area ||
+      scene.edges.length>=24&&scene.edges.length*18_000>area;
+    stage.dataset.compact=String(compactScene);
+    const positions=target?liveLayout.focus(candidates,target.id,width,height,compactScene):
+      liveLayout.overview(candidates,width,height,catalog.evidenceByEvent,compactScene);
     const scale=Math.hypot(matrix.a,matrix.b);
-    const tierRadius=[0,clamp(width/64,13,19),7,4,2.8];
+    const tierRadius=compactScene?[0,clamp(width/135,7,9),4,2.7,2.5]:[0,clamp(width/64,13,19),7,4,2.8];
     const spread=scale*(target?.level==='event'?eventZoom:1.24);
     const arranged=candidates.map(node=>{
       const point=positions.get(node.id);
@@ -196,6 +221,7 @@
     const {matrix,bounds,drawerLeft}=viewport;
     const context=activeContext(),depth=layer(),scale=Math.hypot(matrix.a,matrix.b),combined=scale*camera.k;
     const eventFocus=focusedEvent();
+    const peek=liveLayout&&!selected&&hovered;
     const cameraTransform=`translate(${camera.x.toFixed(3)} ${camera.y.toFixed(3)}) scale(${camera.k.toFixed(4)})`;
     [world,motionLinks,motionGraphics].forEach(group=>attr(group,'transform',cameraTransform));
     stage.dataset.depth=depth;stage.dataset.selectedNode=selected?.id || '';
@@ -218,13 +244,16 @@
       const shown=eligible&&point.x>=bounds.left-margin&&point.x<=drawerLeft+margin&&point.y>=bounds.top-margin&&point.y<=bounds.bottom+margin;
       if(shown)visible.add(node.id);
       const g=graphics.get(node.id),r=size(node),linked=!context||context.has(node.id);
+      const emphasized=node.id===selected?.id||node.id===hovered?.id||node.id===eventFocus?.id;
       const overview=stage.classList.contains('graph-group-mode');
       const pendingOpacity=liveLayout
         ?(context?.has(node.id)?.9:overview?.68:.5)
         :(context?.has(node.id)?.7:overview?.62:.28);
       let opacity=(pending(node)?pendingOpacity:1)*(linked?1:.16);
       if(liveLayout&&!context&&node.graphTier===3)opacity*=.75;
+      if(compactScene&&emphasized)opacity=1;
       style(g.group,'display',shown?'':'none');
+      if(compactScene)attr(g.group,'data-emphasized',emphasized);
       const hit=hits.get(node.id);style(hit,'display',shown?'':'none');attr(hit,'aria-hidden',!shown);
       if(!shown)return;
       style(g.group,'opacity',opacity);
@@ -234,22 +263,41 @@
       }
       attr(hit.firstChild,'r',Math.max(r+2/combined,(liveLayout?(innerWidth<=700?16:13):10)/combined,g.image?.style.display===''?16/Math.sqrt(camera.k):0));
     });
+    if(liveLayout&&haloScale!==combined){
+      haloScale=combined;
+      haloLimits.clear();
+      // Measure against layout anchors so the halo edge stays stable during breathing and drift.
+      const zoom=Math.sqrt(camera.k),clearance=4/(scale*zoom);
+      for(const node of nodes){
+        let limit=Infinity;
+        for(const other of nodes){
+          if(node===other)continue;
+          const gap=Math.hypot(node.x-other.x,node.y-other.y)*zoom-other.radius-clearance;
+          limit=Math.min(limit,gap);
+        }
+        haloLimits.set(node.id,Math.max(node.radius*1.1,limit));
+      }
+    }
     visibleEdges=[];
     edges.forEach(edge=>{
-      const line=lines.get(edge.id),isActive=context?.has(edge.a)&&context?.has(edge.b);
+      const line=lines.get(edge.id);
+      const isActive=peek?edge.a===peek.id||edge.b===peek.id:context?.has(edge.a)&&context?.has(edge.b);
       const a=points.get(edge.a),b=points.get(edge.b);
       // Keep crossing edges even when one or both endpoints are off screen.
       const shown=layerVisible.has(edge.a)&&layerVisible.has(edge.b)&&Math.max(a.x,b.x)>=bounds.left-32&&Math.min(a.x,b.x)<=drawerLeft+32&&Math.max(a.y,b.y)>=bounds.top-32&&Math.min(a.y,b.y)<=bounds.bottom+32;
       style(line,'display',shown?'':'none');if(!shown)return;
       visibleEdges.push(edge);
       const base=edge.kind==='element'?.23:edge.kind==='identity'?.19:['memory','evidence'].includes(edge.kind)?.38:.25;
-      style(line,'opacity',(edge.pending?(liveLayout?.48:.28):1)*(context?(isActive?(liveLayout?.86:.82):liveLayout?.22:.055):base));
+      const opacity=compactScene
+        ?(context?(isActive?.88:.045):base*.43)
+        :(context?(isActive?(liveLayout?.86:.82):liveLayout?.22:.055):base);
+      style(line,'opacity',(edge.pending?(liveLayout?.48:.28):1)*opacity);
       style(line,'stroke',isActive?(selected?.color||hovered?.color||'#d9e0e7'):'#aab3be');
-      style(line,'strokeWidth',isActive?'1.1':'.65');attr(line,'data-highlighted',!!isActive);
+      style(line,'strokeWidth',isActive?(compactScene?'1.25':'1.1'):'.65');attr(line,'data-highlighted',!!isActive);
     });
     const highlight=$('#node-highlights');highlight.replaceChildren();
     [...new Set([selected?.id,hovered?.id].filter(id=>visible.has(id)))].map(id=>drawnById.get(id)).forEach(node=>{
-      highlight.append(el('circle',{class:'node-ring','data-ring-for':node.id,cx:node.x,cy:node.y,r:size(node)+5/combined,
+      highlight.append(el('circle',{class:'node-ring','data-ring-for':node.id,cx:node.x,cy:node.y,r:size(node)+(compactScene?4:5)/combined,
         style:`stroke:${node.color};opacity:${pending(node)?.32:1}`}));
     });
     if(liveLayout)paintLiveLabels(context,combined,viewport);
@@ -263,7 +311,7 @@
     const staticNodes=$('#graph-nodes'),staticLabels=$('#graph-labels'),staticLinks=$('#links');
     nodes.forEach(node=>{
       move(graphics.get(node.id).group,moving.has(node.id)?motionNodeLayer:staticNodes);
-      move(labels.get(node.id),moving.has(node.id)?motionLabels:staticLabels);
+      move(labels.get(node.id).parentNode,moving.has(node.id)?motionLabels:staticLabels);
     });
     const movingEdgeIds=new Set(movingEdges.map(edge=>edge.id));
     edges.forEach(edge=>move(lines.get(edge.id),movingEdgeIds.has(edge.id)?motionLinks:staticLinks));
@@ -322,17 +370,26 @@
     }
     return low>=2?characters.slice(0,low).join('')+'…':'';
   }
+  const boxesOverlap=(a,b,gapX=0,gapY=gapX)=>a.x<b.x+b.width+gapX&&
+    a.x+a.width+gapX>b.x&&a.y<b.y+b.height+gapY&&a.y+a.height+gapY>b.y;
+  const segmentBounds=(a,b)=>({x:Math.min(a.x,b.x),y:Math.min(a.y,b.y),width:Math.abs(a.x-b.x),height:Math.abs(a.y-b.y)});
+  function crossesNode(a,b,body){
+    const dx=b.x-a.x,dy=b.y-a.y;
+    const t=clamp(((body.x-a.x)*dx+(body.y-a.y)*dy)/(dx*dx+dy*dy),0,1);
+    return Math.hypot(body.x-a.x-t*dx,body.y-a.y-t*dy)<body.r;
+  }
   function paintLiveLabels(context,combined,{matrix,inverse,content}){
     const {left,top,width,height}=content;
     const right=left+width,bottom=top+height;
     const onScreen=nodes.filter(node=>visible.has(node.id));
     const representative=new Set(),kinds=new Set(),points=new Map();
-    const occupied=[],bodies=[];
+    const occupied=[],bodies=[],guideBounds=[];
+    const peek=compactScene&&!selected&&hovered;
     let longTermCount=0;
     for(const node of onScreen){
       const point=screenPoint(node,true,matrix),r=size(node)*combined;
       points.set(node.id,{point,r});
-      bodies.push({x:point.x,y:point.y,r:r+4});
+      bodies.push({id:node.id,x:point.x,y:point.y,r:r+4});
       if(node.graphTier===1){
         longTermCount++;
         if(!kinds.has(node.kind)){representative.add(node.id);kinds.add(node.kind);}
@@ -340,8 +397,11 @@
     }
     // An overview reads as a constellation. Save a few captions for each kind of event
     // and give them more room at higher zoom or when fewer long-term memories are visible.
-    const captionBudget=clamp(Math.round(width*height/100000),4,14)*Math.min(camera.k,3);
-    const eventSlots=Math.max(0,Math.round(captionBudget)-longTermCount);
+    const captionBudget=Math.round((compactScene?clamp(Math.round(width*height/68000),6,12):
+      clamp(Math.round(width*height/100000),4,14))*Math.min(camera.k,compactScene?2.2:3));
+    let remaining=compactScene&&!selected?captionBudget:Infinity;
+    let longTermSlots=compactScene&&!selected&&!peek?Math.max(3,captionBudget-3):Infinity;
+    const eventSlots=Math.max(0,captionBudget-Math.min(longTermCount,longTermSlots));
     const otherSlots=onScreen.some(node=>node.graphTier===3)?Math.ceil(eventSlots*.4):0;
     const linkedCount=onScreen.filter(node=>node.graphTier===2).length;
     const linkedSlots=Math.min(linkedCount,eventSlots-otherSlots);
@@ -351,54 +411,106 @@
     const fontFamily=getComputedStyle(svg).fontFamily;
     const priority=node=>node.id===selected?.id?100:node.id===hovered?.id?95:node.id===focusTarget()?.id?90:
       representative.has(node.id)?70:node.graphTier===1?60:node.graphTier===2?40+Math.min(8,model.graphCatalog.evidenceByEvent.get(node.id)?.length||0):node.graphTier===4?35:20;
+    const canPlace=box=>box.x>=left&&box.x+box.width<=right&&box.y>=top&&box.y+box.height<=bottom&&
+      !occupied.some(other=>boxesOverlap(box,other,4,3))&&!guideBounds.some(other=>boxesOverlap(box,other,2))&&
+      !bodies.some(body=>{
+        const dx=Math.max(box.x-body.x,0,body.x-box.x-box.width),dy=Math.max(box.y-body.y,0,body.y-box.y-box.height);
+        return dx*dx+dy*dy<body.r*body.r;
+      });
+    const toWorld=({x,y})=>{
+      const p=new DOMPoint(x,y).matrixTransform(inverse);
+      return [(p.x-camera.x)/camera.k,(p.y-camera.y)/camera.k];
+    };
     const next=new Set();
+    let guidesLeft=width>=700?2:1;
     onScreen.sort((a,b)=>priority(b)-priority(a)).forEach(node=>{
       const {point,r}=points.get(node.id);
       if(point.x<left-10||point.x>right+10||point.y<top-14||point.y>bottom+14)return;
-      if(selected&&!context?.has(node.id))return;
-      const limited=!selected&&node.id!==hovered?.id&&node.level==='event';
+      if((selected||peek)&&!context?.has(node.id))return;
+      if(peek?.id===node.id)return; // The tooltip already shows the full title.
+      if(!remaining||(node.graphTier===1&&!longTermSlots))return;
+      const limited=!selected&&!peek&&node.id!==hovered?.id&&node.level==='event';
       if(limited&&(slots[node.graphTier]===0||eventCaptions.some(p=>Math.hypot(p.x-point.x,p.y-point.y)<captionSpacing)))return;
-      const fontSize=node.graphTier===1||node.id===focusTarget()?.id?14:node.graphTier===3?11:12;
+      const fontSize=node.id===focusTarget()?.id?14:node.graphTier===1?(compactScene?12:14):node.graphTier===3?11:12;
       const weight=node.graphTier===1?500:400;
       const font=weight+' '+fontSize+'px '+fontFamily;
-      const limit=Math.min(node.graphTier===1?220:180,width*.37);
+      const limit=Math.min(node.graphTier===1?(compactScene?154:220):180,width*.37);
       const title=String(graphTitle(node)||'').replace(/\s+/g,' ').trim();
       const supplied=String(node.raw?.short_title||node.shortTitle||'').trim();
-      const variants=[title,supplied,fitLabel(title,font,limit),fitLabel(title,font,limit*.62),node.graphTier===4?node.title:''];
+      const variants=[...new Set([title,supplied,fitLabel(title,font,limit)].filter(Boolean))]
+        .map(value=>({value,w:measureLabel(value,font)})).filter(({w})=>w<=limit);
+      const smaller=[fitLabel(title,font,limit*.62),node.graphTier===4?node.title:''].filter(Boolean);
       const previous=labelAnchors.get(node.id);
       const anchors=node.graphTier===1||node.id===selected?.id||node.id===hovered?.id?[0,2,1,3,4,5,6,7]:[0,2,1,3];
       const order=anchors.includes(previous)?[previous,...anchors.filter(i=>i!==previous)]:anchors;
-      for(const value of new Set(variants.filter(Boolean))){
-        const w=measureLabel(value,font),h=fontSize+6,gap=r+9;
-        if(w>limit)continue;
+      const h=fontSize+6;
+      function placeNear({value,w}){
+        const gap=r+9;
         const diagonal=r*Math.SQRT1_2+7;
         const boxes=[[point.x+gap,point.y-h/2],[point.x-w/2,point.y+gap],
           [point.x-w-gap,point.y-h/2],[point.x-w/2,point.y-gap-h],
           [point.x+diagonal,point.y-diagonal-h],[point.x-w-diagonal,point.y+diagonal],
           [point.x+diagonal,point.y+diagonal],[point.x-w-diagonal,point.y-diagonal-h]];
-        const index=order.find(i=>{
-          const [x,y]=boxes[i];
-          if(x<left||x+w>right||y<top||y+h>bottom)return false;
-          if(occupied.some(b=>x<b.x+b.width+4&&x+w+4>b.x&&y<b.y+b.height+3&&y+h+3>b.y))return false;
-          return !bodies.some(b=>{
-            const dx=Math.max(x-b.x,0,b.x-x-w),dy=Math.max(y-b.y,0,b.y-y-h);
-            return dx*dx+dy*dy<b.r*b.r;
-          });
-        });
-        if(index==null)continue;
-        const [x,y]=boxes[index];
-        occupied.push({x,y,width:w,height:h});next.add(node.id);labelAnchors.set(node.id,index);
-        if(limited){slots[node.graphTier]--;eventCaptions.push(point);}
-        const label=labels.get(node.id),anchor=new DOMPoint(x,y+fontSize+1).matrixTransform(inverse);
-        if(label.textContent!==value)label.textContent=value;
-        attr(label,'x',(anchor.x-camera.x)/camera.k);attr(label,'y',(anchor.y-camera.y)/camera.k);
-        style(label,'fontSize',fontSize/combined+'px');style(label,'fontWeight',String(weight));
-        style(label,'strokeWidth',3/combined+'px');style(label,'display','');
-        style(label,'opacity',pending(node)&&!selected?'.82':'1');
-        break;
+        for(const index of order){
+          const [x,y]=boxes[index],box={x,y,width:w,height:h};
+          if(canPlace(box))return {value,box,index};
+        }
       }
+      function placeWithGuide({value,w}){
+        if(!guidesLeft||![1,2].includes(node.graphTier))return;
+        const outwardX=point.x<left+width/2?-1:1, outwardY=point.y<top+height/2?-1:1;
+        for(const sx of [outwardX,-outwardX]){
+          for(const sy of [outwardY,-outwardY]){
+            const start={x:point.x+sx*(r+2)*Math.SQRT1_2,y:point.y+sy*(r+2)*Math.SQRT1_2};
+            const elbow={x:start.x+sx*15,y:start.y+sy*15},tip={x:elbow.x+sx*8,y:elbow.y};
+            const box={x:tip.x+(sx>0?4:-w-4),y:tip.y-h/2,width:w,height:h};
+            const segments=[segmentBounds(start,elbow),segmentBounds(elbow,tip)];
+            if(!canPlace(box)||segments.some(segment=>[...occupied,...guideBounds].some(other=>boxesOverlap(segment,other,2))))continue;
+            if(bodies.some(body=>body.id!==node.id&&(crossesNode(start,elbow,body)||crossesNode(elbow,tip,body))))continue;
+            return {value,box,guide:[start,elbow,tip],segments};
+          }
+        }
+      }
+      let placement;
+      for(const variant of variants){
+        placement=placeNear(variant);
+        if(placement)break;
+      }
+      // An elbow only marks a title we could not fit alongside its own node.
+      if(!placement)for(const variant of variants){
+        placement=placeWithGuide(variant);
+        if(placement)break;
+      }
+      if(!placement)for(const value of smaller){
+        const w=measureLabel(value,font);
+        if(w<=limit)placement=placeNear({value,w});
+        if(placement)break;
+      }
+      if(!placement)return;
+      const {value,box,index,guide,segments}=placement;
+      occupied.push(box);next.add(node.id);
+      if(index!==undefined)labelAnchors.set(node.id,index);
+      remaining--;
+      if(node.graphTier===1)longTermSlots--;
+      if(limited){slots[node.graphTier]--;eventCaptions.push(point);}
+      const label=labels.get(node.id),[x,y]=toWorld({x:box.x,y:box.y+fontSize+1});
+      if(label.textContent!==value)label.textContent=value;
+      attr(label,'x',x);attr(label,'y',y);
+      style(label,'fontSize',fontSize/combined+'px');style(label,'fontWeight',String(weight));
+      style(label,'strokeWidth',3/combined+'px');style(label,'display','');
+      style(label,'opacity',pending(node)&&!selected?'.82':'1');
+      const guideElement=label.previousElementSibling;
+      if(guide){
+        guideBounds.push(...segments);guidesLeft--;
+        attr(guideElement,'points',guide.map(point=>toWorld(point).join(',')).join(' '));
+      }
+      style(guideElement,'display',guide?'':'none');
     });
-    shownLabels.forEach(id=>{if(!next.has(id))style(labels.get(id),'display','none');});
+    shownLabels.forEach(id=>{
+      if(next.has(id))return;
+      const label=labels.get(id);
+      style(label,'display','none');style(label.previousElementSibling,'display','none');
+    });
     shownLabels=next;
   }
   // One clock drives spheres, edge endpoints, labels and hit areas together.
@@ -419,12 +531,17 @@
       // instead of rewriting each body, rim, glint and image coordinate on zoom.
       attr(graphic.group,'transform',`${transform} translate(${node.x} ${node.y}) scale(${factor}) translate(${-node.x} ${-node.y})`);
       if(seconds===0)attr(hits.get(node.id),'transform',transform);
-      if(shownLabels.has(node.id))attr(labels.get(node.id),'transform',transform);
+      if(shownLabels.has(node.id))attr(labels.get(node.id).parentNode,'transform',transform);
       // A small opacity change preserves breathing without creating hundreds
       // of per-node CSS filter surfaces on every animation frame.
-      style(graphic.material,'opacity',(.8*state.brightness).toFixed(4));
-      attr(graphic.halo,'r',node.radius*(['l2','l3'].includes(node.level)?3.3:node.level==='event'?3.8:4)*state.glowScale);
-      style(graphic.halo,'opacity',((['l2','l3'].includes(node.level)?.7:node.level==='event'?.62:.66)*state.glow).toFixed(4));
+      const primary=node.graphTier===1;
+      const emphasized=compactScene&&graphic.group.dataset.emphasized==='true';
+      const brightness=compactScene?(emphasized?.92:primary?.78:.66):.8;
+      const haloRadius=compactScene?(emphasized?2.75:primary?2.5:2.3):['l2','l3'].includes(node.level)?3.3:node.level==='event'?3.8:4;
+      const haloOpacity=compactScene?(emphasized?.64:primary?.47:.28):['l2','l3'].includes(node.level)?.7:node.level==='event'?.62:.66;
+      style(graphic.material,'opacity',(brightness*state.brightness).toFixed(4));
+      attr(graphic.halo,'r',Math.min(node.radius*haloRadius*state.glowScale,haloLimits.get(node.id)??Infinity));
+      style(graphic.halo,'opacity',(haloOpacity*state.glow).toFixed(4));
     });
     (seconds>0?movingEdges:visibleEdges).forEach(edge=>{
       const line=lines.get(edge.id);
@@ -521,7 +638,8 @@
     const rect=stage.getBoundingClientRect(),x=position.clientX??position.x,y=position.clientY??position.y;
     const bounds=liveLayout?graphViewport().bounds:rect;
     if(liveLayout)tooltip.style.maxWidth=Math.max(40,Math.min(280,bounds.right-rect.left-16))+'px';
-    tooltip.style.left=clamp(x-rect.left+14,8,Math.max(8,bounds.right-rect.left-tooltip.offsetWidth-8))+'px';
+    const offset=compactScene&&x<(bounds.left+bounds.right)/2?-tooltip.offsetWidth-16:14;
+    tooltip.style.left=clamp(x-rect.left+offset,8,Math.max(8,bounds.right-rect.left-tooltip.offsetWidth-8))+'px';
     tooltip.style.top=clamp(y-rect.top+14,8,Math.max(8,bounds.bottom-rect.top-tooltip.offsetHeight-8))+'px';
   }
   function photoSVG(node) {
@@ -556,7 +674,14 @@
     const newScene=layoutLiveScene();
     if(graphics.has(node.id))setRoving(drawnById.get(node.id));
     $('#drawer-kicker').textContent=caption(node);$('#drawer-title').textContent=node.title;
-    let body=`<span class="status-badge${pending(node)?' pending':''}">${node.schemaMode?(pending(node)?'模式待认可':'已认可模式'):node.level==='schema'?'分类索引':node.evidenceReviewStatus==='needs_review'?'证据待核对':node.status==='model_organized'?'模型整理 · 当前有效':pending(node)?(window.dshLiveWorkbench?'历史未标注':'待复核'):'已确认'}</span>`;
+    const status=$('#drawer-status'),isPending=pending(node);
+    status.hidden=Boolean(window.realEvalFixture);
+    status.classList.toggle('pending',isPending);
+    status.textContent=node.schemaMode?(isPending?'模式待认可':'已认可模式'):
+      node.level==='schema'?'分类索引':node.evidenceReviewStatus==='needs_review'?'证据待核对':
+      node.status==='model_organized'?'模型整理 · 当前有效':
+      isPending?(window.dshLiveWorkbench?'历史未标注':'待复核'):'已确认';
+    let body='';
     if(window.realEvalFixture){
       body=window.realEvalDetails.renderNode(node);
       if(node.level==='event')body+=`<button class="drawer-action" type="button" data-open-source="${esc(node.id)}">查看来源</button>`+section('事件要素',nodeList(node.children))+linkedMemorySections(node.memoryIds);

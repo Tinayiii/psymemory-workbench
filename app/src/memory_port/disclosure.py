@@ -445,11 +445,10 @@ class DisclosurePolicy:
             projected['evidence_status'] = 'missing_event_evidence'
         if isinstance(node, EventMemory) and candidate.projection != 'person_mentions':
             projected['participant_identity_scope'] = 'event_scoped' if grants.get('people') else 'masked'
-        if projected['source'] == 'model_organized':
-            from ..dsh_publication import memory_action
-            action = memory_action(self.repository, node)
-            if action:
-                projected['memory_action'] = action
+        from ..dsh_publication import memory_action
+        action = memory_action(self.repository, node)
+        if action:
+            projected['memory_action'] = action
         if candidate.graph_path:
             projected['graph_path'] = self._graph_path(candidate)
         return projected
@@ -691,6 +690,9 @@ class DisclosurePolicy:
         return names
 
     def _strict_person_name_outbound(self):
+        request_read = getattr(self.repository, 'forbid_person_name_outbound', None)
+        if request_read is not None:
+            return request_read(self.user_id)
         store = getattr(self.repository, 'store', self.repository)
         settings = getattr(store, 'privacy_settings', None)
         return bool(settings(self.user_id).forbid_person_name_outbound) if settings else False
