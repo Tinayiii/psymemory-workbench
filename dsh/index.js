@@ -31,8 +31,8 @@ export function startupFailure(error) {
       error_code: 'runtime_component_missing',
       error: supported ? '未找到当前版本的 PsyMemory 运行组件。' : '当前系统缺少可用的 PsyMemory 运行组件。',
       suggestion: supported
-        ? '从工作台的同一发行版本获取 Windows x64 运行组件 ZIP 和 install-runtime.ps1，按安装说明使用 SHA-256 校验并安装，然后点击「重试」。'
-        : '当前预构建组件适用于 Windows x64。请在该平台安装同版本工作台和运行组件。',
+        ? '按同一发行版 INSTALL.md 安装 Python 3.13，用 requirements.txt 在独立虚拟环境中安装依赖，再配置 projectRoot、pythonCommand 和 runtimeDir。也可选择 Windows x64 组件 ZIP 和 install-runtime.ps1，核对 SHA-256 后安装，再点击「重试」。'
+        : '按同一发行版 INSTALL.md 手动安装 Python 3.13 和 requirements.txt 中的依赖，再配置 projectRoot、pythonCommand 和 runtimeDir 后重试。macOS 尚未实机验收；不要使用 Windows 组件 ZIP。',
     }
   }
   if (error instanceof RuntimeError && error.status === 403) {
@@ -68,7 +68,7 @@ export function startupFailure(error) {
     return {
       error_code: 'python_start_failed',
       error: '无法启动本机 Python 服务。',
-      suggestion: '请确认同版本运行组件安装完整。若使用自定义 Python，检查插件配置里的 Python 路径与项目目录，再点击「重试」。',
+      suggestion: '检查插件配置的 projectRoot 和 pythonCommand 是否指向本版程序与专用 Python。按 INSTALL.md 安装 requirements.txt 中的依赖后重试；若选择预打包组件，核对该组件安装是否完整。',
     }
   }
   return {

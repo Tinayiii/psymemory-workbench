@@ -206,6 +206,21 @@ dialog.wb-dialog.discovery-help-dialog{
   gap:32px;
   padding:8px 0 30px;
 }
+.project-intro-repository{
+  display:inline-flex;
+  align-items:center;
+  min-height:32px;
+  margin-top:4px;
+  color:var(--wb-link);
+  font-size:14px;
+  text-decoration:underline;
+  text-underline-offset:4px;
+}
+.project-intro-repository:hover{color:var(--wb-title)}
+.project-intro-repository:focus-visible{
+  outline:2px solid var(--wb-focus);
+  outline-offset:3px;
+}
 .project-intro-lead{
   margin:18px 0 12px;
   color:var(--wb-title);

@@ -1,6 +1,6 @@
 {
   "name": "psy-memory-dsh-workbench",
-  "version": "0.3.11",
+  "version": "0.5.0",
   "description": "在 DSH 中导入、整理、查找和修正个人记忆的本地工作台。",
   "type": "module",
   "repository": {
@@ -24,7 +24,9 @@
     "THIRD_PARTY_NOTICES.md",
     "build-info.json",
     "examples",
-    "scripts/install-runtime.ps1"
+    "scripts/install-runtime.ps1",
+    "requirements.txt",
+    "INSTALL.md"
   ],
   "scripts": {
     "build": "node ./scripts/check-package.mjs",

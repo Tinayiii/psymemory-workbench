@@ -12,7 +12,7 @@ if ((Get-FileHash -LiteralPath $archivePath -Algorithm SHA256).Hash -ne $Sha256)
 }
 
 $root = Join-Path (Resolve-Path -LiteralPath $DshHome).Path 'psy-memory/workbench-runtime/components'
-$target = Join-Path $root 'psy-memory-runtime-0.3.11-win-x64'
+$target = Join-Path $root 'psy-memory-runtime-0.5.0-win-x64'
 
 function Test-Runtime([string]$Directory) {
     return (Test-Path -LiteralPath (Join-Path $Directory 'python/python.exe') -PathType Leaf) -and

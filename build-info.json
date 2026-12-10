@@ -1,6 +1,6 @@
 {
-  "source_commit": "c993bce2ce4c4190fc7eda3a38b93f5b2c6bbee2",
-  "version": "0.3.11",
+  "source_commit": "ce6d324d7d29fc92e2fd0c586c95366e4ecbcc46",
+  "version": "0.5.0",
   "repository": "https://github.com/Tinayiii/psymemory-workbench",
   "image_policy": "lossless stickers; original-size WebP illustrations at quality 92"
 }

@@ -1,0 +1,5 @@
+# Shared Windows/macOS direct dependencies; install Python 3.13 separately.
+# Use a dedicated venv. Transitive dependencies are not locked by this file.
+mcp==2.2.0
+pydantic==2.14.4
+pypinyin==0.55.0

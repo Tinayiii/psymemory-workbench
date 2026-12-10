@@ -7,6 +7,7 @@ import json
 from pathlib import Path, PurePosixPath
 import shutil
 import subprocess
+import tarfile
 from zipfile import ZipFile
 
 
@@ -16,6 +17,7 @@ REPOSITORY = "https://github.com/Tinayiii/psymemory-workbench"
 ROOT_NOTICES = {"LICENSE", "THIRD_PARTY_NOTICES.md"}
 PUBLIC_CATALOG = PLUGIN + "release/schema-catalog.original.zh.yaml"
 PRIVATE_REFERENCE = "docs/references/schema_therapy_reference_zh.md"
+INSTALL_FILES = ("requirements.txt", "INSTALL.md")
 
 
 def git(source, *arguments):
@@ -92,6 +94,8 @@ def export_source(source, revision, output, repository):
                 continue
             if relative.startswith("release/examples/"):
                 destination = relative.removeprefix("release/")
+            elif relative in {"release/" + path for path in INSTALL_FILES}:
+                destination = relative.removeprefix("release/")
             elif relative in plugin_files or relative.startswith(("dsh/", "lib/", "test/")):
                 destination = relative
         elif name in ROOT_NOTICES or name in build_files:
@@ -126,7 +130,8 @@ def export_source(source, revision, output, repository):
             "source_sha256": hashlib.sha256(files["README.md"]).hexdigest(),
         }
     package["files"] = ["cordis.patch.yml", "dsh", "lib", "app", "README.md", "LICENSE",
-                        "THIRD_PARTY_NOTICES.md", "build-info.json", "examples", "scripts/install-runtime.ps1"]
+                        "THIRD_PARTY_NOTICES.md", "build-info.json", "examples", "scripts/install-runtime.ps1",
+                        *INSTALL_FILES]
     package["scripts"]["pack:release"] = "python scripts/build_dsh_release.py pack"
     files["package.json"] = (json.dumps(package, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
     files["build-info.json"] = (json.dumps({"source_commit": commit, "version": package["version"],
@@ -134,7 +139,8 @@ def export_source(source, revision, output, repository):
         indent=2) + "\n").encode("utf-8")
     files[".gitignore"] = b"node_modules/\n.venv/\n.env\n.env.*\n*.db\n*.sqlite*\n*.tgz\nbuild-output/\n"
     required = {"package.json", "LICENSE", "THIRD_PARTY_NOTICES.md", "cordis.patch.yml",
-                "dsh/index.js", "dsh/runtime.js", "lib/client.js", "app/scripts/serve_dsh_demo.py"}
+                "dsh/index.js", "dsh/runtime.js", "lib/client.js", "app/scripts/serve_dsh_demo.py",
+                *INSTALL_FILES}
     if not required.issubset(files):
         raise ValueError("Export is missing required source, package entries or notices.")
     write_files(output, files)
@@ -158,6 +164,8 @@ def pack_candidate(source, revision, output, repository):
     metadata = json.loads(files["build-info.json"])
     if metadata.get("version") != package["version"] or metadata.get("repository") != repository:
         raise ValueError("Source metadata differs from the release manifest.")
+    if any(name not in files or name not in package.get("files", []) for name in INSTALL_FILES):
+        raise ValueError("Include requirements.txt and INSTALL.md in the release source and package files.")
     metadata["release_commit"] = commit
     files["build-info.json"] = (json.dumps(metadata, indent=2) + "\n").encode("utf-8")
     executable = shutil.which("pnpm")
@@ -170,10 +178,22 @@ def pack_candidate(source, revision, output, repository):
     if len(archives) != 1:
         raise ValueError("Expected exactly one TGZ from pnpm pack.")
     receipt = check_package(archives[0], repository=repository, version=package["version"])
+    with tarfile.open(archives[0], "r:gz") as archive:
+        for name in INSTALL_FILES:
+            entry = archive.extractfile("package/" + name)
+            if entry is None or entry.read() != files[name]:
+                raise ValueError(f"Packaged {name} differs from the fixed release commit.")
     receipt.update(metadata)
     receipt["archive"] = archives[0].name
+    checksums = [f"{receipt['sha256']}  {archives[0].name}"]
+    receipt["installation_files"] = {}
+    for name in INSTALL_FILES:
+        (output / name).write_bytes(files[name])
+        digest = hashlib.sha256(files[name]).hexdigest()
+        receipt["installation_files"][name] = digest
+        checksums.append(f"{digest}  {name}")
     (output / "build-info.json").write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
-    (output / "SHA256SUMS").write_text(f"{receipt['sha256']}  {archives[0].name}\n", encoding="ascii")
+    (output / "SHA256SUMS").write_text("\n".join(checksums) + "\n", encoding="ascii")
     return receipt
 
 
