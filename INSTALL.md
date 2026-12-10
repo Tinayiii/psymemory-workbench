@@ -9,7 +9,7 @@ DSH Desktop 和本地浏览器使用同一套 PsyMemory 业务界面。你可以
 | 在 Codex 或其他本地 AI 中读取记忆 | 先在工作台授权目标记忆库，再[添加只读 MCP](#连接-codex-或其他本地-ai) |
 | 在微信中通过 DSH 查询记忆 | 在同一 DSH Profile 中配置[微信 Claw 通道](#连接微信-claw)，并验证该会话可调用记忆工具 |
 
-Windows 和 macOS 共用一份工作台 TGZ 和一份 `requirements.txt`。TGZ 提供 PsyMemory 程序，Python 和第三方依赖安装在各自系统的专用虚拟环境中。安装依赖需要联网。若对应版本另提供 Windows x64 runtime ZIP，可按该版说明选择使用。
+Windows 和 macOS 共用一份工作台 TGZ 和一份 `requirements.txt`。TGZ 提供 PsyMemory 程序，Python 和第三方依赖安装在各自系统的专用虚拟环境中。安装依赖需要联网。0.5.0 的 Windows 和 macOS 安装步骤均使用下面的 Python 方式。
 
 正式发布后，从同一 [GitHub Release](https://github.com/Tinayiii/psymemory-workbench/releases) 获取 TGZ、`requirements.txt` 和 `SHA256SUMS`，逐项核对校验值。若该版本也把依赖清单放入了 TGZ，使用同版清单即可。以下命令使用 0.5.0 的文件名举例，实际安装时以你取得的发行文件为准。
 
@@ -43,7 +43,7 @@ py -3.13 -m venv "$psyHome/.venv"
 & "$psyHome/.venv/Scripts/python.exe" "$psyHome/package/app/scripts/serve_dsh_demo.py" --help
 ```
 
-每一步成功后再执行下一步。缺少 `py` 时核对 Python Launcher 安装；依赖安装或入口加载报错时停止并保留错误，不通过删除数据库解决。
+每一步成功后再执行下一步。如果 `py -3.13` 找不到已经安装的 Python 3.13，可以核对 Python Launcher 安装，或用该版本的 `python.exe` 绝对路径运行 `-m venv`。依赖安装或入口加载报错时，保留错误供排查。
 
 打印稍后需要填写的绝对路径：
 
@@ -90,7 +90,7 @@ printf 'runtimeDir: %s\n' "$psy_data"
 ## 在 DSH 中安装和配置
 
 1. 在 DSH Desktop 中通过本地插件安装入口添加同一份 TGZ，例如「插件 → 添加插件」中选择本机文件。若宿主支持在会话中安装本地工作台，也可以把 TGZ 的绝对路径交给 DSH。正式上架后，可在工作台市场搜索 PsyMemory 安装对应版本。 [工作台本地安装规范](https://dshdesktop.com/workbench/docs/development/) · [市场安装指引](https://www.dshdesktop.com/tutorials/guide-workbench-install.html)
-2. 在 **DSH 的 PsyMemory 服务端插件配置**中填写上面打印出的三个路径。
+2. 如果 DSH 提供 **PsyMemory 服务端插件配置**表单，在表单中填写上面打印出的三个路径。没有表单时，跳到[用环境变量启动 DSH](#用环境变量启动-dsh)。
 
    | 配置项 | 内容 |
    | --- | --- |
@@ -98,11 +98,42 @@ printf 'runtimeDir: %s\n' "$psy_data"
    | `pythonCommand` | 此版本虚拟环境中 Python 的绝对路径，Windows 为 `.venv/Scripts/python.exe`，Mac 为 `.venv/bin/python` |
    | `runtimeDir` | 自选数据目录的绝对路径，更新时沿用 |
 
-   保留 DSH 自动设置的 `root`，把三个路径填写为本机的完整绝对路径。填写 `projectRoot` 后，DSH 将使用指定程序和 Python。若宿主版本没有配置表单，可在当前 Profile 的 `cordis.patch.yml` 中找到现有的 `psy-memory-dsh-workbench` 服务端条目，在其 `config` 内设置三项并保留原来的 `root` 和其他项。编辑前备份 Profile 配置。
+   把三个路径填写为本机的完整绝对路径，并保留 DSH 自动设置的 `root`。
 
 3. 保存设置，按 DSH 的提示重新加载或重启。从左侧「工作台」旁的切换器打开 PsyMemory，核对顶栏版本。若列表中没出现 PsyMemory，先到「已安装」核对工作台是否已启用。
 4. 按下节设置提取模型。用一段合成文字试走「档案 → 导入 → 提取记忆」，再到「记忆」核对并确认。打开图谱查看结果，重新打开工作台后再核对是否仍能读到。
 5. 要在 DSH 对话中检索，先在工作台为目标库启用[记忆读取权限](#为目标记忆库授权)，再问「请从 PsyMemory 找一次我遇到临时改需求的经历，并说明依据」。DSH 使用原生工具 `psy_memory_recall`，可用同一工具展开返回的证据引用。若工具提示有多个可用连接，选择绑定了目标库的连接。
+
+### 用环境变量启动 DSH
+
+先通过 DSH 安装工作台，保存当前操作，再从 DSH 菜单完全退出应用。回到准备 Python 时使用的终端，设置三个路径，并从同一终端启动 DSH。这样新启动的 DSH 和 Harness 能读取这些变量。以后仍可从设置了变量的终端启动，或将同样的路径保存到宿主提供的配置表单中。
+
+**Windows（PowerShell）**
+
+在资源管理器查找 DSH Desktop 快捷方式的「目标」，将 `$psyDshExe` 改为该可执行文件的实际路径。以下沿用 Windows 准备步骤里的 `$psyHome` 和 `$psyData`。新开终端时先重新设置这两个变量。
+
+```powershell
+$env:PSYMEMORY_DSH_PROJECT_ROOT = Join-Path $psyHome 'package/app'
+$env:PSYMEMORY_PYTHON = Join-Path $psyHome '.venv/Scripts/python.exe'
+$env:PSYMEMORY_DSH_RUNTIME_DIR = $psyData
+$psyDshExe = 'C:/实际安装目录/DSH Desktop.exe'
+& $psyDshExe
+```
+
+**macOS（终端，待实机验证）**
+
+将 `psy_dsh_app` 改为本机 DSH 应用的实际路径。以下沿用 macOS 准备步骤里的 `psy_home` 和 `psy_data`。
+
+```sh
+export PSYMEMORY_DSH_PROJECT_ROOT="$psy_home/package/app"
+export PSYMEMORY_PYTHON="$psy_home/.venv/bin/python"
+export PSYMEMORY_DSH_RUNTIME_DIR="$psy_data"
+psy_dsh_app="/Applications/DSH Desktop.app"
+psy_dsh_exe=$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$psy_dsh_app/Contents/Info.plist") &&
+  "$psy_dsh_app/Contents/MacOS/$psy_dsh_exe"
+```
+
+从 DSH 左侧切换到 PsyMemory。若仍提示缺运行组件，核对这三个变量指向的程序、Python 和数据目录，并确认 DSH 已完全退出、这次是从设置了变量的终端启动的。成功打开后，继续上面的提取和读取授权步骤。
 
 ## 配置提取模型
 
