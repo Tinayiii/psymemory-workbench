@@ -1,5 +1,10 @@
 # PsyMemory 更新记录
 
+## 0.5.1 · 候选
+
+- 缺少 Python 或运行路径时，启动提示指向安装说明中的依赖清单和环境变量配置。
+- DSH 没有显示插件配置表单时，安装说明提供 Windows 和 macOS 的终端启动步骤。macOS 实机仍待验证。
+
 ## 0.5.0 · 2026-12-10
 
 - Windows 与 macOS 统一提供工作台 TGZ、`requirements.txt` 和分系统安装说明；Python 与依赖安装到专用虚拟环境，Windows runtime ZIP 保留为可选方式。macOS 尚待实机验收。

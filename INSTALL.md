@@ -9,9 +9,9 @@ DSH Desktop 和本地浏览器使用同一套 PsyMemory 业务界面。你可以
 | 在 Codex 或其他本地 AI 中读取记忆 | 先在工作台授权目标记忆库，再[添加只读 MCP](#连接-codex-或其他本地-ai) |
 | 在微信中通过 DSH 查询记忆 | 在同一 DSH Profile 中配置[微信 Claw 通道](#连接微信-claw)，并验证该会话可调用记忆工具 |
 
-Windows 和 macOS 共用一份工作台 TGZ 和一份 `requirements.txt`。TGZ 提供 PsyMemory 程序，Python 和第三方依赖安装在各自系统的专用虚拟环境中。安装依赖需要联网。0.5.0 的 Windows 和 macOS 安装步骤均使用下面的 Python 方式。
+Windows 和 macOS 共用一份工作台 TGZ 和一份 `requirements.txt`。TGZ 提供 PsyMemory 程序，Python 和第三方依赖安装在各自系统的专用虚拟环境中。安装依赖需要联网。0.5.1 的 Windows 和 macOS 安装步骤均使用下面的 Python 方式。
 
-正式发布后，从同一 [GitHub Release](https://github.com/Tinayiii/psymemory-workbench/releases) 获取 TGZ、`requirements.txt` 和 `SHA256SUMS`，逐项核对校验值。若该版本也把依赖清单放入了 TGZ，使用同版清单即可。以下命令使用 0.5.0 的文件名举例，实际安装时以你取得的发行文件为准。
+正式发布后，从同一 [GitHub Release](https://github.com/Tinayiii/psymemory-workbench/releases) 获取 TGZ、`requirements.txt` 和 `SHA256SUMS`，逐项核对校验值。若该版本也把依赖清单放入了 TGZ，使用同版清单即可。以下命令使用 0.5.1 的文件名举例，实际安装时以你取得的发行文件为准。
 
 各平台实际验收范围见对应版本的 [发行说明](https://github.com/Tinayiii/psymemory-workbench/releases)。下面的 Python、依赖和入口检查，用于确认本机环境已准备好。
 
@@ -22,7 +22,7 @@ Windows 和 macOS 共用一份工作台 TGZ 和一份 `requirements.txt`。TGZ �
 下面把发行文件放在「下载」文件夹。使用时将版本改为实际下载的版本。程序和数据分别存放，位置可自选。
 
 ```powershell
-$psyVersion = '0.5.0'
+$psyVersion = '0.5.1'
 $psyArchive = Join-Path $env:USERPROFILE "Downloads/psy-memory-dsh-workbench-$psyVersion.tgz"
 $psyRequirements = Join-Path $env:USERPROFILE 'Downloads/requirements.txt'
 $psyHome = Join-Path $env:LOCALAPPDATA "PsyMemory/program/$psyVersion"
@@ -60,7 +60,7 @@ py -3.13 -m venv "$psyHome/.venv"
 把同一发行版 TGZ 和 `requirements.txt` 放在“下载”文件夹。在终端执行：
 
 ```sh
-psy_version="0.5.0"
+psy_version="0.5.1"
 psy_archive="$HOME/Downloads/psy-memory-dsh-workbench-$psy_version.tgz"
 psy_requirements="$HOME/Downloads/requirements.txt"
 psy_home="$HOME/Applications/PsyMemory/$psy_version"
@@ -201,14 +201,14 @@ codex mcp add psymemory --env "PYTHONPATH=$psy_home/package/app" -- "$psy_home/.
 {
   "mcpServers": {
     "psymemory": {
-      "command": "C:/PsyMemory/program/0.5.0/.venv/Scripts/python.exe",
+      "command": "C:/PsyMemory/program/0.5.1/.venv/Scripts/python.exe",
       "args": [
         "-m", "src.memory_port.mcp_server",
         "--control-root", "C:/PsyMemory/data/port",
         "--connection-id", "填入连接 ID"
       ],
       "env": {
-        "PYTHONPATH": "C:/PsyMemory/program/0.5.0/package/app"
+        "PYTHONPATH": "C:/PsyMemory/program/0.5.1/package/app"
       }
     }
   }
