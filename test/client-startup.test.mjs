@@ -87,9 +87,8 @@ test('shows the installation action for a missing runtime and opens the panel af
   assert.match(JSON.stringify(alert), /运行组件/)
   assert.match(JSON.stringify(alert), /INSTALL\.md.*Python 3\.13.*requirements\.txt/)
   assert.match(JSON.stringify(alert), /projectRoot.*pythonCommand.*runtimeDir/)
-  if (process.platform === 'win32' && process.arch === 'x64') {
-    assert.match(JSON.stringify(alert), /install-runtime\.ps1.*SHA-256.*重试/)
-  }
+  assert.match(JSON.stringify(alert), /环境变量.*重新启动 DSH/)
+  assert.doesNotMatch(JSON.stringify(alert), /ZIP|install-runtime\.ps1/)
   const retry = find(tree, node => node.type === 'button' && node.children.includes('重试'))
   await retry.props.onClick()
   assert.equal(find(panel.render(), node => node.type === 'iframe').props.src, url)

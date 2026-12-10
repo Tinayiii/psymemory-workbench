@@ -26,13 +26,10 @@ function json(payload, status = 200) {
 
 export function startupFailure(error) {
   if (error instanceof MissingRuntimeComponentError) {
-    const supported = process.platform === 'win32' && process.arch === 'x64'
     return {
       error_code: 'runtime_component_missing',
-      error: supported ? '未找到当前版本的 PsyMemory 运行组件。' : '当前系统缺少可用的 PsyMemory 运行组件。',
-      suggestion: supported
-        ? '按同一发行版 INSTALL.md 安装 Python 3.13，用 requirements.txt 在独立虚拟环境中安装依赖，再配置 projectRoot、pythonCommand 和 runtimeDir。也可选择 Windows x64 组件 ZIP 和 install-runtime.ps1，核对 SHA-256 后安装，再点击「重试」。'
-        : '按同一发行版 INSTALL.md 手动安装 Python 3.13 和 requirements.txt 中的依赖，再配置 projectRoot、pythonCommand 和 runtimeDir 后重试。macOS 尚未实机验收；不要使用 Windows 组件 ZIP。',
+      error: '未找到当前版本的 PsyMemory 运行组件。',
+      suggestion: '按 INSTALL.md 安装 Python 3.13 和 requirements.txt 中的依赖。填写 projectRoot、pythonCommand 和 runtimeDir，或按安装说明设置环境变量，然后重新启动 DSH。',
     }
   }
   if (error instanceof RuntimeError && error.status === 403) {
@@ -68,7 +65,7 @@ export function startupFailure(error) {
     return {
       error_code: 'python_start_failed',
       error: '无法启动本机 Python 服务。',
-      suggestion: '检查插件配置的 projectRoot 和 pythonCommand 是否指向本版程序与专用 Python。按 INSTALL.md 安装 requirements.txt 中的依赖后重试；若选择预打包组件，核对该组件安装是否完整。',
+      suggestion: '检查 projectRoot 和 pythonCommand 是否指向本版程序与专用 Python，并按 INSTALL.md 安装 requirements.txt 中的依赖。需要修改启动配置时，保存后重新启动 DSH。',
     }
   }
   return {
