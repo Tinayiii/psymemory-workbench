@@ -1,6 +1,6 @@
 # PsyMemory 更新记录
 
-## 0.5.0 · 未发布
+## 0.5.0 · 2026-12-10
 
 - Windows 与 macOS 统一提供工作台 TGZ、`requirements.txt` 和分系统安装说明；Python 与依赖安装到专用虚拟环境，Windows runtime ZIP 保留为可选方式。macOS 尚待实机验收。
 - 发行构建核对依赖清单及安装说明确实入包，并另存相同字节的 Release 附件与校验值。缺少环境时，启动提示给出依赖安装和运行路径配置步骤。
