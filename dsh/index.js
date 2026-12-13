@@ -28,7 +28,7 @@ export function startupFailure(error) {
   if (error instanceof MissingRuntimeComponentError) {
     return {
       error_code: 'runtime_component_missing',
-      error: '未找到当前版本的 PsyMemory 运行组件。',
+      error: 'PsyMemory 运行组件或路径配置不完整。',
       suggestion: '按 INSTALL.md 安装 Python 3.13 和 requirements.txt 中的依赖。填写 projectRoot、pythonCommand 和 runtimeDir，或按安装说明设置环境变量，然后重新启动 DSH。',
     }
   }

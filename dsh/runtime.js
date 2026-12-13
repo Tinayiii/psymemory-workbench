@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process'
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { mkdir } from 'node:fs/promises'
 import { createInterface } from 'node:readline'
 import { join, resolve } from 'node:path'
@@ -12,7 +12,8 @@ const RUNTIME_ROUTE = '/api/psy-memory-dsh/runtime'
 const NATIVE_FRAME_ORIGIN = 'dsh-desktop://harness'
 const FRAME_ORIGIN_HEADER = 'x-psy-memory-frame-origin'
 const SAFE_CONTENT_PATH = '/demo/network-reference-replica.html?dataset=live&view=discovery'
-const WINDOWS_COMPONENT = 'psy-memory-runtime-0.5.0-win-x64'
+const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
+const WINDOWS_COMPONENT = `psy-memory-runtime-${version}-win-x64`
 
 export function resolveSidecarConfig(config) {
   if (config.projectRoot?.trim() || process.platform !== 'win32' || process.arch !== 'x64') {
@@ -46,8 +47,8 @@ export class RuntimeError extends Error {
 }
 
 export class MissingRuntimeComponentError extends RuntimeError {
-  constructor() {
-    super(`Required PsyMemory runtime component is unavailable: ${WINDOWS_COMPONENT}`)
+  constructor(message = `Required PsyMemory runtime component is unavailable: ${WINDOWS_COMPONENT}`) {
+    super(message)
   }
 }
 
@@ -229,7 +230,7 @@ export class SidecarRuntime {
     const config = resolveSidecarConfig(this.config)
     if (!config.projectRoot?.trim()) throw new MissingRuntimeComponentError()
     if (!config.runtimeDir?.trim() || !config.pythonCommand?.trim()) {
-      throw new RuntimeError('PsyMemory runtime directory or Python command is missing.')
+      throw new MissingRuntimeComponentError('PsyMemory runtime directory or Python command is missing.')
     }
     const runtimeDir = resolve(config.runtimeDir)
     const projectRoot = resolve(config.projectRoot)
