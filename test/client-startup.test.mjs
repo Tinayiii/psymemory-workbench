@@ -4,7 +4,7 @@ import test from 'node:test'
 import { setImmediate } from 'node:timers/promises'
 import { runInNewContext } from 'node:vm'
 import { startupFailure } from '../dsh/index.js'
-import { MissingRuntimeComponentError } from '../dsh/runtime.js'
+import { MissingRuntimeComponentError, SidecarRuntime } from '../dsh/runtime.js'
 
 const clientSource = await readFile(new URL('../lib/client.js', import.meta.url), 'utf8')
 
@@ -87,12 +87,29 @@ test('shows the installation action for a missing runtime and opens the panel af
   assert.match(JSON.stringify(alert), /运行组件/)
   assert.match(JSON.stringify(alert), /INSTALL\.md.*Python 3\.13.*requirements\.txt/)
   assert.match(JSON.stringify(alert), /projectRoot.*pythonCommand.*runtimeDir/)
-  if (process.platform === 'win32' && process.arch === 'x64') {
-    assert.match(JSON.stringify(alert), /install-runtime\.ps1.*SHA-256.*重试/)
-  }
+  assert.match(JSON.stringify(alert), /环境变量.*重新启动 DSH/)
+  assert.doesNotMatch(JSON.stringify(alert), /ZIP|install-runtime\.ps1/)
   const retry = find(tree, node => node.type === 'button' && node.children.includes('重试'))
   await retry.props.onClick()
   assert.equal(find(panel.render(), node => node.type === 'iframe').props.src, url)
+})
+
+test('shows setup steps when only one required runtime setting is missing', async () => {
+  const config = { projectRoot: 'configured-program', runtimeDir: 'configured-data', pythonCommand: 'python' }
+  for (const field of ['runtimeDir', 'pythonCommand']) {
+    const runtime = new SidecarRuntime({ ...config, [field]: '' })
+    await assert.rejects(runtime.ensure('dsh-desktop://harness'), error => {
+      const failure = startupFailure(error)
+      assert.equal(failure.error_code, 'runtime_component_missing')
+      assert.match(failure.suggestion, /projectRoot.*pythonCommand.*runtimeDir.*环境变量/)
+      return true
+    })
+  }
+})
+
+test('reports the Windows runtime component for the installed package version', async () => {
+  const manifest = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'))
+  assert.ok(new MissingRuntimeComponentError().message.includes(`psy-memory-runtime-${manifest.version}-win-x64`))
 })
 
 test('explains how to retry when the runtime returns an invalid launch address', async () => {
